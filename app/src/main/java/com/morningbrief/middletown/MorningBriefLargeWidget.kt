@@ -1,0 +1,164 @@
+package com.morningbrief.middletown
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.widget.RemoteViews
+import kotlin.concurrent.thread
+
+class MorningBriefLargeWidget : AppWidgetProvider() {
+
+    companion object {
+        const val ACTION_LANG_PREV = "com.morningbrief.middletown.ACTION_LANG_PREV"
+        const val ACTION_LANG_NEXT = "com.morningbrief.middletown.ACTION_LANG_NEXT"
+        const val ACTION_TICKER_NEXT = "com.morningbrief.middletown.ACTION_TICKER_NEXT"
+        const val ACTION_REFRESH = "com.morningbrief.middletown.ACTION_REFRESH"
+
+        /** Full refresh: fetch fresh weather, then render. Used by manual refresh and permission grants. */
+        fun updateAll(context: Context) {
+            if (!hasWidgets(context)) return
+            thread {
+                val weather = BriefData.fetchOrCachedWeather(context)
+                render(context, weather)
+            }
+        }
+
+        /** Scheduled refresh: advance the ticker, fetch fresh weather, then render. */
+        fun updateAllScheduled(context: Context) {
+            BriefData.setTickerIndex(context, BriefData.getTickerIndex(context) + 1)
+            updateAll(context)
+        }
+
+        /**
+         * Instant render from cached data only — no network. Used by language and
+         * ticker taps so the widget responds immediately.
+         */
+        fun renderCached(context: Context) {
+            if (!hasWidgets(context)) return
+            thread {
+                render(context, BriefData.cachedWeather(context))
+            }
+        }
+
+        /**
+         * Background weather refresh after an instant render. Pushes a second
+         * update only if the weather or the resolved place actually changed.
+         */
+        fun refreshWeatherInBackground(context: Context) {
+            thread {
+                val before = BriefData.cachedWeather(context)
+                val labelBefore = BriefData.getCachedPlace(context).cityLabel
+                val after = BriefData.fetchOrCachedWeather(context)
+                val labelAfter = BriefData.getCachedPlace(context).cityLabel
+                if (after != before || labelAfter != labelBefore) {
+                    render(context, after)
+                }
+            }
+        }
+
+        private fun hasWidgets(context: Context): Boolean {
+            val mgr = AppWidgetManager.getInstance(context)
+            return mgr.getAppWidgetIds(ComponentName(context, MorningBriefLargeWidget::class.java)).isNotEmpty()
+        }
+
+        private fun render(context: Context, weather: WeatherState) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, MorningBriefLargeWidget::class.java))
+            if (ids.isEmpty()) return
+            val (todayText, prioText) = BriefData.getTodayAndPriorities(context)
+            for (id in ids) {
+                val views = buildViews(context, weather, todayText, prioText)
+                mgr.updateAppWidget(id, views)
+            }
+        }
+
+        private fun buildViews(
+            context: Context,
+            weather: WeatherState,
+            todayText: String,
+            prioText: String
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_large)
+            views.setTextViewText(R.id.txtUpdated, "Updated ${BriefData.formattedNowTime()}")
+            views.setTextViewText(R.id.txtDate, BriefData.formattedTodayDate())
+            views.setTextViewText(R.id.txtCity, BriefData.getCachedPlace(context).cityLabel)
+
+            val iconRes = when (weather.iconType) {
+                "clear" -> R.drawable.ic_weather_clear
+                "cloudy" -> R.drawable.ic_weather_cloudy
+                "storm" -> R.drawable.ic_weather_storm
+                "snow" -> R.drawable.ic_weather_snow
+                else -> R.drawable.ic_weather_rain
+            }
+            views.setImageViewResource(R.id.imgWeather, iconRes)
+            views.setTextViewText(R.id.txtWeatherTemp, "${weather.tempF}°F ${weather.condition}")
+            views.setTextViewText(
+                R.id.txtWeatherMeta,
+                "H ${weather.highF}° L ${weather.lowF}° · ${weather.precipPct}% · Feels ${weather.feelsLikeF}° · ${weather.wind}"
+            )
+
+            views.setTextViewText(R.id.txtToday, todayText)
+            views.setTextViewText(R.id.txtPriorities, prioText)
+
+            val langIdx = BriefData.getLangIndex(context)
+            val lang = BriefData.LANGUAGES[langIdx]
+            views.setTextViewText(R.id.txtLangTitle, lang.title)
+            views.setTextViewText(R.id.txtLangPhrases, BriefData.todaysPhrases(context))
+            val dots = (0 until BriefData.LANGUAGES.size).joinToString(" ") { if (it == langIdx) "●" else "○" }
+            views.setTextViewText(R.id.txtLangDots, dots)
+
+            views.setTextViewText(R.id.txtCountdowns, BriefData.getAllCountdownsText())
+
+            val (bNum, bUnit) = BriefData.getBoardingPassDays()
+            views.setTextViewText(R.id.txtBoardingDays, bNum)
+            views.setTextViewText(R.id.txtBoardingUnit, bUnit)
+
+            val (tText, tCount) = BriefData.getTickerItem(context)
+            views.setTextViewText(R.id.txtTicker, tText)
+            views.setTextViewText(R.id.txtTickerCount, tCount)
+
+            views.setOnClickPendingIntent(R.id.btnLangPrev, broadcastIntent(context, ACTION_LANG_PREV, 1))
+            views.setOnClickPendingIntent(R.id.btnLangNext, broadcastIntent(context, ACTION_LANG_NEXT, 2))
+            views.setOnClickPendingIntent(R.id.tickerBar, broadcastIntent(context, ACTION_TICKER_NEXT, 3))
+            views.setOnClickPendingIntent(R.id.weatherRow, broadcastIntent(context, ACTION_REFRESH, 4))
+            return views
+        }
+
+        private fun broadcastIntent(context: Context, action: String, reqCode: Int): PendingIntent {
+            val intent = Intent(context, MorningBriefLargeWidget::class.java).apply { this.action = action }
+            return PendingIntent.getBroadcast(
+                context, reqCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        updateAllScheduled(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_LANG_PREV -> {
+                BriefData.setLangIndex(context, BriefData.getLangIndex(context) - 1)
+                renderCached(context)
+                refreshWeatherInBackground(context)
+            }
+            ACTION_LANG_NEXT -> {
+                BriefData.setLangIndex(context, BriefData.getLangIndex(context) + 1)
+                renderCached(context)
+                refreshWeatherInBackground(context)
+            }
+            ACTION_TICKER_NEXT -> {
+                BriefData.setTickerIndex(context, BriefData.getTickerIndex(context) + 1)
+                renderCached(context)
+                refreshWeatherInBackground(context)
+            }
+            ACTION_REFRESH -> updateAll(context)
+        }
+    }
+}
