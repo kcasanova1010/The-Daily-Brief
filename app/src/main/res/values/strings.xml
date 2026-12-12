@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">The Daily Brief</string>
+    <string name="widget_large_desc">The Daily Brief — local weather, calendar, language phrases, and trip countdowns (large)</string>
+    <string name="widget_medium_desc">The Daily Brief — local weather, priorities, and trip countdown (medium)</string>
+</resources>
