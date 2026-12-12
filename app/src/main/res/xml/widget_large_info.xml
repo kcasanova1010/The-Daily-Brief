@@ -7,5 +7,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_large"
-    android:description="The Daily Brief — local weather, calendar, language phrases, and trip countdowns (large)"
+    android:description="@string/widget_large_desc"
     android:widgetCategory="home_screen" />
