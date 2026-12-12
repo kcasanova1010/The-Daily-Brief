@@ -1,1 +1,53 @@
-cGx1Z2lucyB7CiAgICBpZCgiY29tLmFuZHJvaWQuYXBwbGljYXRpb24iKQogICAgaWQoIm9yZy5qZXRicmFpbnMua290bGluLmFuZHJvaWQiKQp9CgphbmRyb2lkIHsKICAgIG5hbWVzcGFjZSA9ICJjb20ubW9ybmluZ2JyaWVmLm1pZGRsZXRvd24iCiAgICBjb21waWxlU2RrID0gMzQKCiAgICBzaWduaW5nQ29uZmlncyB7CiAgICAgICAgLy8gRml4ZWQgc2lnbmluZyBrZXkgc28gZXZlcnkgYnVpbGQgaW5zdGFsbHMgT1ZFUiB0aGUgcHJldmlvdXMgb25lLgogICAgICAgIC8vIFRoZSBrZXlzdG9yZSBmaWxlIChhcHAvZGVidWcua2V5c3RvcmUpIGlzIGNvbW1pdHRlZCB0byB0aGUgcmVwbyBvbgogICAgICAgIC8vIHB1cnBvc2U6IGl0IGlzIGEgdGhyb3dhd2F5IGRlYnVnIGtleSBmb3IgYSBwZXJzb25hbCBzaWRlbG9hZGVkIGFwcCwKICAgICAgICAvLyBhbmQgYSBzdGFibGUgc2lnbmF0dXJlIG1hdHRlcnMgbW9yZSB0aGFuIGl0cyBzZWNyZWN5IGhlcmUuCiAgICAgICAgY3JlYXRlKCJzdGFibGVEZWJ1ZyIpIHsKICAgICAgICAgICAgc3RvcmVGaWxlID0gZmlsZSgiZGVidWcua2V5c3RvcmUiKQogICAgICAgICAgICBzdG9yZVBhc3N3b3JkID0gImFuZHJvaWQiCiAgICAgICAgICAgIGtleUFsaWFzID0gImFuZHJvaWRkZWJ1Z2tleSIKICAgICAgICAgICAga2V5UGFzc3dvcmQgPSAiYW5kcm9pZCIKICAgICAgICAgICAgc3RvcmVUeXBlID0gIlBLQ1MxMiIKICAgICAgICB9CiAgICB9CgogICAgZGVmYXVsdENvbmZpZyB7CiAgICAgICAgYXBwbGljYXRpb25JZCA9ICJjb20ubW9ybmluZ2JyaWVmLm1pZGRsZXRvd24iCiAgICAgICAgbWluU2RrID0gMjYKICAgICAgICB0YXJnZXRTZGsgPSAzNAogICAgICAgIHZlcnNpb25Db2RlID0gMwogICAgICAgIHZlcnNpb25OYW1lID0gIjIuMSIKICAgIH0KCiAgICBidWlsZFR5cGVzIHsKICAgICAgICBnZXRCeU5hbWUoImRlYnVnIikgewogICAgICAgICAgICBzaWduaW5nQ29uZmlnID0gc2lnbmluZ0NvbmZpZ3MuZ2V0QnlOYW1lKCJzdGFibGVEZWJ1ZyIpCiAgICAgICAgfQogICAgICAgIHJlbGVhc2UgewogICAgICAgICAgICBpc01pbmlmeUVuYWJsZWQgPSBmYWxzZQogICAgICAgIH0KICAgIH0KCiAgICBjb21waWxlT3B0aW9ucyB7CiAgICAgICAgc291cmNlQ29tcGF0aWJpbGl0eSA9IEphdmFWZXJzaW9uLlZFUlNJT05fMTcKICAgICAgICB0YXJnZXRDb21wYXRpYmlsaXR5ID0gSmF2YVZlcnNpb24uVkVSU0lPTl8xNwogICAgfQogICAga290bGluT3B0aW9ucyB7CiAgICAgICAganZtVGFyZ2V0ID0gIjE3IgogICAgfQp9CgpkZXBlbmRlbmNpZXMgewogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmNvcmU6Y29yZS1rdHg6MS4xMy4xIikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5hcHBjb21wYXQ6YXBwY29tcGF0OjEuNy4wIikKfQo=
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.morningbrief.middletown"
+    compileSdk = 34
+
+    signingConfigs {
+        // Fixed signing key so every build installs OVER the previous one.
+        // The keystore file (app/debug.keystore) is committed to the repo on
+        // purpose: it is a throwaway debug key for a personal sideloaded app,
+        // and a stable signature matters more than its secrecy here.
+        create("stableDebug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            storeType = "PKCS12"
+        }
+    }
+
+    defaultConfig {
+        applicationId = "com.morningbrief.middletown"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 3
+        versionName = "2.1"
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stableDebug")
+        }
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
