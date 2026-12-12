@@ -7,5 +7,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_medium"
-    android:description="The Daily Brief — local weather, priorities, and trip countdown (medium)"
+    android:description="@string/widget_medium_desc"
     android:widgetCategory="home_screen" />
