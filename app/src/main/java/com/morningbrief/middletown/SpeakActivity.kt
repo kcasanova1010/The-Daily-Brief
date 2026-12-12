@@ -1,1 +1,113 @@
-cGFja2FnZSBjb20ubW9ybmluZ2JyaWVmLm1pZGRsZXRvd24KCmltcG9ydCBhbmRyb2lkLmFwcC5BY3Rpdml0eQppbXBvcnQgYW5kcm9pZC5vcy5CdW5kbGUKaW1wb3J0IGFuZHJvaWQub3MuSGFuZGxlcgppbXBvcnQgYW5kcm9pZC5vcy5Mb29wZXIKaW1wb3J0IGFuZHJvaWQuc3BlZWNoLnR0cy5UZXh0VG9TcGVlY2gKaW1wb3J0IGFuZHJvaWQuc3BlZWNoLnR0cy5VdHRlcmFuY2VQcm9ncmVzc0xpc3RlbmVyCmltcG9ydCBhbmRyb2lkLndpZGdldC5Ub2FzdAppbXBvcnQgamF2YS51dGlsLkxvY2FsZQoKLyoqCiAqIEludmlzaWJsZSB0YXAtdG8tc3BlYWsgcGxheWVyIGZvciB0aGUgd2lkZ2V0J3MgcGhyYXNlIGJ1dHRvbnMuCiAqCiAqIEEgaG9tZS1zY3JlZW4gd2lkZ2V0IGNhbm5vdCBwbGF5IGF1ZGlvIGl0c2VsZiwgc28gZWFjaCBzcGVha2VyIGJ1dHRvbiBpbgogKiB0aGUgbGFyZ2Ugd2lkZ2V0IGxhdW5jaGVzIHRoaXMgdHJhbnNsdWNlbnQgYWN0aXZpdHkgd2l0aCB0aGUgcGhyYXNlJ3MKICogbmF0aXZlIHRleHQgYW5kIGxhbmd1YWdlLiBJdCBzcGVha3Mgb25jZSB2aWEgdGhlIGRldmljZSdzIHRleHQtdG8tc3BlZWNoCiAqIGVuZ2luZSwgdGhlbiBmaW5pc2hlcy4gTm8gVUkgaXMgZXZlciBzaG93bi4KICovCmNsYXNzIFNwZWFrQWN0aXZpdHkgOiBBY3Rpdml0eSgpLCBUZXh0VG9TcGVlY2guT25Jbml0TGlzdGVuZXIgewoKICAgIGNvbXBhbmlvbiBvYmplY3QgewogICAgICAgIGNvbnN0IHZhbCBFWFRSQV9URVhUID0gImNvbS5tb3JuaW5nYnJpZWYubWlkZGxldG93bi5FWFRSQV9TUEVBS19URVhUIgogICAgICAgIGNvbnN0IHZhbCBFWFRSQV9MT0NBTEUgPSAiY29tLm1vcm5pbmdicmllZi5taWRkbGV0b3duLkVYVFJBX1NQRUFLX0xPQ0FMRSIKICAgICAgICBjb25zdCB2YWwgRVhUUkFfTEFOR19USVRMRSA9ICJjb20ubW9ybmluZ2JyaWVmLm1pZGRsZXRvd24uRVhUUkFfU1BFQUtfTEFOR19USVRMRSIKICAgIH0KCiAgICBwcml2YXRlIHZhciB0dHM6IFRleHRUb1NwZWVjaD8gPSBudWxsCiAgICBwcml2YXRlIHZhciBzcGVha1RleHQ6IFN0cmluZyA9ICIiCiAgICBwcml2YXRlIHZhciBsb2NhbGVUYWc6IFN0cmluZyA9ICJlbi1VUyIKICAgIHByaXZhdGUgdmFyIGxhbmdUaXRsZTogU3RyaW5nID0gIiIKICAgIHByaXZhdGUgdmFyIGZpbmlzaGVkID0gZmFsc2UKICAgIHByaXZhdGUgdmFsIGhhbmRsZXIgPSBIYW5kbGVyKExvb3Blci5nZXRNYWluTG9vcGVyKCkpCiAgICBwcml2YXRlIHZhbCBzYWZldHlGaW5pc2ggPSBSdW5uYWJsZSB7IGZpbmlzaE9uY2UoKSB9CgogICAgb3ZlcnJpZGUgZnVuIG9uQ3JlYXRlKHNhdmVkSW5zdGFuY2VTdGF0ZTogQnVuZGxlPykgewogICAgICAgIHN1cGVyLm9uQ3JlYXRlKHNhdmVkSW5zdGFuY2VTdGF0ZSkKICAgICAgICBzcGVha1RleHQgPSBpbnRlbnQuZ2V0U3RyaW5nRXh0cmEoRVhUUkFfVEVYVCk/LnRyaW0oKS5vckVtcHR5KCkKICAgICAgICBsb2NhbGVUYWcgPSBpbnRlbnQuZ2V0U3RyaW5nRXh0cmEoRVhUUkFfTE9DQUxFKT8udHJpbSgpLm9yRW1wdHkoKS5pZkVtcHR5IHsgImVuLVVTIiB9CiAgICAgICAgbGFuZ1RpdGxlID0gaW50ZW50LmdldFN0cmluZ0V4dHJhKEVYVFJBX0xBTkdfVElUTEUpPy50cmltKCkub3JFbXB0eSgpCiAgICAgICAgaWYgKHNwZWFrVGV4dC5pc0VtcHR5KCkpIHsKICAgICAgICAgICAgZmluaXNoT25jZSgpCiAgICAgICAgICAgIHJldHVybgogICAgICAgIH0KICAgICAgICAvLyBOZXZlciBsZWF2ZSBhbiBpbnZpc2libGUgYWN0aXZpdHkgaGFuZ2luZyBhcm91bmQuCiAgICAgICAgaGFuZGxlci5wb3N0RGVsYXllZChzYWZldHlGaW5pc2gsIDIwXzAwMCkKICAgICAgICB0dHMgPSBUZXh0VG9TcGVlY2goYXBwbGljYXRpb25Db250ZXh0LCB0aGlzKQogICAgfQoKICAgIG92ZXJyaWRlIGZ1biBvbkluaXQoc3RhdHVzOiBJbnQpIHsKICAgICAgICBpZiAoZmluaXNoZWQpIHJldHVybgogICAgICAgIGlmIChzdGF0dXMgIT0gVGV4dFRvU3BlZWNoLlNVQ0NFU1MpIHsKICAgICAgICAgICAgdG9hc3QoIlRleHQtdG8tc3BlZWNoIGlzbid0IGF2YWlsYWJsZSBvbiB0aGlzIHBob25lLiIpCiAgICAgICAgICAgIGZpbmlzaE9uY2UoKQogICAgICAgICAgICByZXR1cm4KICAgICAgICB9CiAgICAgICAgdmFsIGVuZ2luZSA9IHR0cyA/OiBydW4gewogICAgICAgICAgICBmaW5pc2hPbmNlKCkKICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgfQogICAgICAgIHZhbCBsb2NhbGUgPSBMb2NhbGUuZm9yTGFuZ3VhZ2VUYWcobG9jYWxlVGFnKQogICAgICAgIHZhbCByZXN1bHQgPSBlbmdpbmUuc2V0TGFuZ3VhZ2UobG9jYWxlKQogICAgICAgIGlmIChyZXN1bHQgPT0gVGV4dFRvU3BlZWNoLkxBTkdfTUlTU0lOR19EQVRBIHx8IHJlc3VsdCA9PSBUZXh0VG9TcGVlY2guTEFOR19OT1RfU1VQUE9SVEVEKSB7CiAgICAgICAgICAgIHZhbCBuYW1lID0gbGFuZ1RpdGxlLmlmRW1wdHkgeyBsb2NhbGUuZGlzcGxheUxhbmd1YWdlIH0KICAgICAgICAgICAgdG9hc3QoIk5vICRuYW1lIHZvaWNlIGluc3RhbGxlZCDigJQgY2hlY2sgU2V0dGluZ3Mg4oaSIFRleHQtdG8tc3BlZWNoIG91dHB1dC4iKQogICAgICAgICAgICBmaW5pc2hPbmNlKCkKICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgfQogICAgICAgIGVuZ2luZS5zZXRPblV0dGVyYW5jZVByb2dyZXNzTGlzdGVuZXIob2JqZWN0IDogVXR0ZXJhbmNlUHJvZ3Jlc3NMaXN0ZW5lcigpIHsKICAgICAgICAgICAgb3ZlcnJpZGUgZnVuIG9uU3RhcnQodXR0ZXJhbmNlSWQ6IFN0cmluZz8pIHt9CiAgICAgICAgICAgIG92ZXJyaWRlIGZ1biBvbkRvbmUodXR0ZXJhbmNlSWQ6IFN0cmluZz8pIHsKICAgICAgICAgICAgICAgIGhhbmRsZXIucG9zdCB7IGZpbmlzaE9uY2UoKSB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIEBEZXByZWNhdGVkKCJEZXByZWNhdGVkIGluIEphdmEiKQogICAgICAgICAgICBvdmVycmlkZSBmdW4gb25FcnJvcih1dHRlcmFuY2VJZDogU3RyaW5nPykgewogICAgICAgICAgICAgICAgaGFuZGxlci5wb3N0IHsgZmluaXNoT25jZSgpIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgb3ZlcnJpZGUgZnVuIG9uRXJyb3IodXR0ZXJhbmNlSWQ6IFN0cmluZz8sIGVycm9yQ29kZTogSW50KSB7CiAgICAgICAgICAgICAgICBoYW5kbGVyLnBvc3QgeyBmaW5pc2hPbmNlKCkgfQogICAgICAgICAgICB9CiAgICAgICAgfSkKICAgICAgICBlbmdpbmUuc3BlYWsoc3BlYWtUZXh0LCBUZXh0VG9TcGVlY2guUVVFVUVfRkxVU0gsIG51bGwsICJkYWlseV9icmllZl9waHJhc2UiKQogICAgfQoKICAgIHByaXZhdGUgZnVuIHRvYXN0KG1zZzogU3RyaW5nKSB7CiAgICAgICAgVG9hc3QubWFrZVRleHQoYXBwbGljYXRpb25Db250ZXh0LCBtc2csIFRvYXN0LkxFTkdUSF9MT05HKS5zaG93KCkKICAgIH0KCiAgICBwcml2YXRlIGZ1biBmaW5pc2hPbmNlKCkgewogICAgICAgIGlmIChmaW5pc2hlZCkgcmV0dXJuCiAgICAgICAgZmluaXNoZWQgPSB0cnVlCiAgICAgICAgaGFuZGxlci5yZW1vdmVDYWxsYmFja3Moc2FmZXR5RmluaXNoKQogICAgICAgIHRyeSB7CiAgICAgICAgICAgIHR0cz8uc3RvcCgpCiAgICAgICAgICAgIHR0cz8uc2h1dGRvd24oKQogICAgICAgIH0gY2F0Y2ggKF86IEV4Y2VwdGlvbikgewogICAgICAgIH0KICAgICAgICB0dHMgPSBudWxsCiAgICAgICAgZmluaXNoKCkKICAgIH0KCiAgICBvdmVycmlkZSBmdW4gb25EZXN0cm95KCkgewogICAgICAgIGhhbmRsZXIucmVtb3ZlQ2FsbGJhY2tzKHNhZmV0eUZpbmlzaCkKICAgICAgICB0cnkgewogICAgICAgICAgICB0dHM/LnNodXRkb3duKCkKICAgICAgICB9IGNhdGNoIChfOiBFeGNlcHRpb24pIHsKICAgICAgICB9CiAgICAgICAgdHRzID0gbnVsbAogICAgICAgIHN1cGVyLm9uRGVzdHJveSgpCiAgICB9Cn0K
+package com.morningbrief.middletown
+
+import android.app.Activity
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.widget.Toast
+import java.util.Locale
+
+/**
+ * Invisible tap-to-speak player for the widget's phrase buttons.
+ *
+ * A home-screen widget cannot play audio itself, so each speaker button in
+ * the large widget launches this translucent activity with the phrase's
+ * native text and language. It speaks once via the device's text-to-speech
+ * engine, then finishes. No UI is ever shown.
+ */
+class SpeakActivity : Activity(), TextToSpeech.OnInitListener {
+
+    companion object {
+        const val EXTRA_TEXT = "com.morningbrief.middletown.EXTRA_SPEAK_TEXT"
+        const val EXTRA_LOCALE = "com.morningbrief.middletown.EXTRA_SPEAK_LOCALE"
+        const val EXTRA_LANG_TITLE = "com.morningbrief.middletown.EXTRA_SPEAK_LANG_TITLE"
+    }
+
+    private var tts: TextToSpeech? = null
+    private var speakText: String = ""
+    private var localeTag: String = "en-US"
+    private var langTitle: String = ""
+    private var finished = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val safetyFinish = Runnable { finishOnce() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        speakText = intent.getStringExtra(EXTRA_TEXT)?.trim().orEmpty()
+        localeTag = intent.getStringExtra(EXTRA_LOCALE)?.trim().orEmpty().ifEmpty { "en-US" }
+        langTitle = intent.getStringExtra(EXTRA_LANG_TITLE)?.trim().orEmpty()
+        if (speakText.isEmpty()) {
+            finishOnce()
+            return
+        }
+        // Never leave an invisible activity hanging around.
+        handler.postDelayed(safetyFinish, 20_000)
+        tts = TextToSpeech(applicationContext, this)
+    }
+
+    override fun onInit(status: Int) {
+        if (finished) return
+        if (status != TextToSpeech.SUCCESS) {
+            toast("Text-to-speech isn't available on this phone.")
+            finishOnce()
+            return
+        }
+        val engine = tts ?: run {
+            finishOnce()
+            return
+        }
+        val locale = Locale.forLanguageTag(localeTag)
+        val result = engine.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+            val name = langTitle.ifEmpty { locale.displayLanguage }
+            toast("No $name voice installed — check Settings → Text-to-speech output.")
+            finishOnce()
+            return
+        }
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {}
+            override fun onDone(utteranceId: String?) {
+                handler.post { finishOnce() }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                handler.post { finishOnce() }
+            }
+
+            override fun onError(utteranceId: String?, errorCode: Int) {
+                handler.post { finishOnce() }
+            }
+        })
+        engine.speak(speakText, TextToSpeech.QUEUE_FLUSH, null, "daily_brief_phrase")
+    }
+
+    private fun toast(msg: String) {
+        Toast.makeText(applicationContext, msg, Toast.LENGTH_LONG).show()
+    }
+
+    private fun finishOnce() {
+        if (finished) return
+        finished = true
+        handler.removeCallbacks(safetyFinish)
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
+        tts = null
+        finish()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(safetyFinish)
+        try {
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
+        tts = null
+        super.onDestroy()
+    }
+}
