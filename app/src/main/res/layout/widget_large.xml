@@ -4,7 +4,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_paper"
     android:orientation="vertical"
-    android:paddingTop="10dp">
+    android:paddingTop="4dp">
 
     <!-- MASTHEAD -->
     <LinearLayout
@@ -21,7 +21,7 @@
             android:letterSpacing="0.02"
             android:text="The Daily Brief"
             android:textColor="#1A1917"
-            android:textSize="27sp"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
@@ -81,17 +81,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="10dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:background="@drawable/bg_wash_cloudy"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp">
+        android:paddingVertical="5dp">
 
         <ImageView
             android:id="@+id/imgWeather"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
             android:src="@drawable/ic_weather_rain"
             android:contentDescription="Weather icon" />
 
@@ -103,7 +103,7 @@
             android:fontFamily="serif"
             android:text="57°F Showers"
             android:textColor="#1A1917"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
@@ -131,7 +131,7 @@
         android:layout_weight="1"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingVertical="6dp">
+        android:paddingVertical="3dp">
 
         <!-- TODAY -->
         <TextView
@@ -158,7 +158,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
+            android:layout_marginTop="6dp"
             android:letterSpacing="0.12"
             android:text="TOP PRIORITIES"
             android:textColor="#1A1917"
@@ -181,7 +181,7 @@
             android:id="@+id/hdrOvernight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
+            android:layout_marginTop="6dp"
             android:letterSpacing="0.12"
             android:text="OVERNIGHT MAIL"
             android:textColor="#1A1917"
@@ -204,7 +204,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
+            android:layout_marginTop="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -256,7 +256,7 @@
             android:layout_marginTop="4dp"
             android:background="@drawable/bg_lang_card"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -266,8 +266,8 @@
 
                 <ImageView
                     android:id="@+id/imgLangFlag"
-                    android:layout_width="34dp"
-                    android:layout_height="23dp"
+                    android:layout_width="30dp"
+                    android:layout_height="20dp"
                     android:layout_marginEnd="8dp"
                     android:contentDescription="Language flag"
                     android:src="@drawable/flag_tw" />
@@ -304,19 +304,19 @@
 
                 <ImageView
                     android:id="@+id/btnSpeak1"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_lang_btn"
                     android:contentDescription="Hear phrase 1"
-                    android:padding="8dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_speak" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -333,19 +333,19 @@
 
                 <ImageView
                     android:id="@+id/btnSpeak2"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_lang_btn"
                     android:contentDescription="Hear phrase 2"
-                    android:padding="8dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_speak" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="3dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -362,12 +362,12 @@
 
                 <ImageView
                     android:id="@+id/btnSpeak3"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_lang_btn"
                     android:contentDescription="Hear phrase 3"
-                    android:padding="8dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_speak" />
             </LinearLayout>
         </LinearLayout>
@@ -376,7 +376,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
+            android:layout_marginTop="6dp"
             android:letterSpacing="0.12"
             android:text="COUNTDOWNS"
             android:textColor="#1A1917"
@@ -389,7 +389,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:textColor="#1A1917"
-            android:textSize="11.5sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <!-- BOARDING PASS STRIP -->
@@ -397,12 +397,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="5dp"
         android:background="@drawable/bg_boarding_pass"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp"
-        android:paddingVertical="8dp">
+        android:paddingVertical="5dp">
 
         <LinearLayout
             android:layout_width="0dp"
