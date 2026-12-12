@@ -1,0 +1,495 @@
+package com.morningbrief.middletown
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
+import android.provider.CalendarContract
+import androidx.core.content.ContextCompat
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import kotlin.math.roundToInt
+
+data class WeatherState(
+    val tempF: Int,
+    val condition: String,
+    val iconType: String,
+    val highF: Int,
+    val lowF: Int,
+    val precipPct: Int,
+    val feelsLikeF: Int,
+    val wind: String
+)
+
+data class LangPack(
+    val title: String,
+    val sets: List<String>
+) {
+    /** The phrase set for a given day-of-year; rotates daily. */
+    fun phrasesForDay(dayOfYear: Int): String = sets[((dayOfYear % sets.size) + sets.size) % sets.size]
+}
+
+data class ResolvedPlace(
+    val lat: Double,
+    val lon: Double,
+    val cityLabel: String
+)
+
+object BriefData {
+    private const val PREFS = "morning_brief_prefs"
+
+    // Home base — used only as the fallback when no device location is available.
+    private const val HOME_LAT = 39.5151
+    private const val HOME_LON = -84.3983
+    private const val HOME_LABEL = "MIDDLETOWN, OHIO"
+    private val HOME_PLACE = ResolvedPlace(HOME_LAT, HOME_LON, HOME_LABEL)
+
+    private const val LOC_MAX_AGE_MS = 3L * 60L * 60L * 1000L // re-resolve after 3 hours
+    private const val LOC_MOVE_THRESHOLD_M = 10_000f           // or after moving 10 km
+
+    val LANGUAGES = listOf(
+        LangPack(
+            "Mandarin (Traditional)",
+            listOf(
+                // Set A — everyday basics
+                "Excuse me, where is the restroom? — Qǐngwèn, xǐshǒujiān zài nǎlǐ? — 請問，洗手間在哪裡？\n" +
+                "I'd like a bowl of beef noodles, not too spicy. — Wǒ xiǎng diǎn yī fèn niúròu miàn, bù yào tài là. — 我想點一份牛肉麵，不要太辣。\n" +
+                "May we sit by the window if there's a seat? — Rúguǒ yǒu kòngwèi, wǒmen kěyǐ zuò kào chuāng de wèizi ma? — 如果有空位，我們可以坐靠窗的位子嗎？",
+                // Set B — food & night markets
+                "How much is this? — Zhège duōshǎo qián? — 這個多少錢？\n" +
+                "Not spicy, thank you. — Bú là, xièxie. — 不辣，謝謝。\n" +
+                "One bubble tea, half sugar, less ice. — Yì bēi zhēnzhū nǎichá, bàn táng, shǎo bīng. — 一杯珍珠奶茶，半糖，少冰。",
+                // Set C — transport, shopping & polite phrases
+                "Please take us to this address. — Qǐng dài wǒmen qù zhège dìzhǐ. — 請帶我們去這個地址。\n" +
+                "Can you make it a little cheaper? — Kěyǐ piányi yìdiǎn ma? — 可以便宜一點嗎？\n" +
+                "Thank you, it was delicious! — Xièxie, hěn hǎochī! — 謝謝，很好吃！"
+            )
+        ),
+        LangPack(
+            "Japanese",
+            listOf(
+                // Set A — everyday basics
+                "Excuse me, which way is the station? — Sumimasen, eki wa dochira desu ka. — すみません、駅はどちらですか。\n" +
+                "One recommended dish, please. — Osusume no ryōri o hitotsu onegaishimasu. — おすすめの料理を一つお願いします。\n" +
+                "The train seems to be running a little late, so please go on ahead. — Densha ga sukoshi okurete iru yō na node, saki ni itte kudasai. — 電車が少し遅れているようなので、先に行ってください。",
+                // Set B — transport
+                "Where is the ticket gate? — Kaisatsuguchi wa doko desu ka. — 改札口はどこですか。\n" +
+                "Two tickets, please. — Kippu o nimai onegaishimasu. — 切符を二枚お願いします。\n" +
+                "Is this the train for the airport? — Kore wa kūkō-yuki no densha desu ka. — これは空港行きの電車ですか。",
+                // Set C — shopping & polite phrases
+                "How much is this? — Kore wa ikura desu ka. — これはいくらですか。\n" +
+                "Just looking, thank you. — Mite iru dake desu, arigatō. — 見ているだけです、ありがとう。\n" +
+                "Could we have some water, please? — Omizu o onegaishimasu. — お水をお願いします。"
+            )
+        ),
+        LangPack(
+            "German",
+            listOf(
+                // Set A — everyday basics
+                "Excuse me, how do I get to the main train station? — Entschuldigung, wie komme ich zum Hauptbahnhof?\n" +
+                "I'd like a coffee to go, please. — Ich hätte gern einen Kaffee zum Mitnehmen, bitte.\n" +
+                "Could you let me know as soon as the train arrives? — Könnten Sie mir bitte Bescheid sagen, sobald der Zug einfährt?",
+                // Set B — travel & transport
+                "Which platform does the train to Hannover leave from? — Von welchem Gleis fährt der Zug nach Hannover ab?\n" +
+                "A table for two, please. — Einen Tisch für zwei, bitte.\n" +
+                "Could you speak a little more slowly, please? — Könnten Sie bitte etwas langsamer sprechen?",
+                // Set C — shopping & polite phrases
+                "How much does this cost? — Was kostet das?\n" +
+                "I'm just looking, thank you. — Ich schaue mich nur um, danke.\n" +
+                "The check, please. — Die Rechnung, bitte."
+            )
+        ),
+        LangPack(
+            "Spanish",
+            listOf(
+                // Set A — everyday basics
+                "Excuse me, where is the bus stop? — Disculpe, ¿dónde está la parada de autobús?\n" +
+                "Could you bring us the check when you have a moment? — ¿Nos podría traer la cuenta cuando tenga un momento?\n" +
+                "If there's no table inside, we'd prefer the patio. — Si no hay mesa adentro, preferimos sentarnos en la terraza.",
+                // Set B — travel & food
+                "Where is the nearest train station? — ¿Dónde está la estación de tren más cercana?\n" +
+                "A table for eight, please — we're a big family. — Una mesa para ocho, por favor; somos una familia grande.\n" +
+                "Does this dish have peanuts? — ¿Este plato tiene cacahuetes?",
+                // Set C — shopping & polite phrases
+                "How much is it? — ¿Cuánto cuesta?\n" +
+                "Can you lower the price a little? — ¿Puede bajar un poco el precio?\n" +
+                "Thank you very much, everything was delicious. — Muchas gracias, todo estaba delicioso."
+            )
+        )
+    )
+
+    fun getLangIndex(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("lang_idx", 0)
+
+    fun setLangIndex(context: Context, idx: Int) {
+        val norm = ((idx % LANGUAGES.size) + LANGUAGES.size) % LANGUAGES.size
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("lang_idx", norm).apply()
+    }
+
+    /** Today's phrases for the currently selected language (rotates by day-of-year). */
+    fun todaysPhrases(context: Context): String {
+        val pack = LANGUAGES[getLangIndex(context)]
+        val dayOfYear = LocalDate.now(ZoneId.systemDefault()).dayOfYear
+        return pack.phrasesForDay(dayOfYear)
+    }
+
+    fun getTickerIndex(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("ticker_idx", 0)
+
+    fun setTickerIndex(context: Context, idx: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("ticker_idx", idx).apply()
+    }
+
+    // ------------------------------------------------------------------
+    // Location
+    // ------------------------------------------------------------------
+
+    fun hasLocationPermission(context: Context): Boolean =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    /** The last resolved place (or home) without touching location services. Safe for instant renders. */
+    fun getCachedPlace(context: Context): ResolvedPlace {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!prefs.contains("loc_lat")) return HOME_PLACE
+        val lat = prefs.getFloat("loc_lat", HOME_LAT.toFloat()).toDouble()
+        val lon = prefs.getFloat("loc_lon", HOME_LON.toFloat()).toDouble()
+        val city = prefs.getString("loc_city", HOME_LABEL) ?: HOME_LABEL
+        return ResolvedPlace(lat, lon, city)
+    }
+
+    /**
+     * Resolve the device's current place.
+     * Fallback chain: fresh last-known fix → cached fix → Middletown (home).
+     * The cached fix is refreshed when it is older than 3 hours or the device
+     * has moved more than 10 km from it. Call from a background thread
+     * (reverse geocoding can block).
+     */
+    fun resolvePlace(context: Context): ResolvedPlace {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val cachedTs = prefs.getLong("loc_ts", 0L)
+        val hasCached = prefs.contains("loc_lat") && cachedTs > 0L
+        val cached = if (hasCached) getCachedPlace(context) else null
+
+        if (hasLocationPermission(context)) {
+            val fix = freshestLastKnownFix(context)
+            if (fix != null) {
+                val now = System.currentTimeMillis()
+                val stale = cached == null || (now - cachedTs) > LOC_MAX_AGE_MS
+                val moved = cached != null && distanceMeters(fix.latitude, fix.longitude, cached.lat, cached.lon) > LOC_MOVE_THRESHOLD_M
+                if (stale || moved) {
+                    val city = reverseGeocode(context, fix.latitude, fix.longitude)
+                        ?: cached?.cityLabel
+                        ?: HOME_LABEL
+                    prefs.edit()
+                        .putFloat("loc_lat", fix.latitude.toFloat())
+                        .putFloat("loc_lon", fix.longitude.toFloat())
+                        .putLong("loc_ts", now)
+                        .putString("loc_city", city)
+                        .apply()
+                    return ResolvedPlace(fix.latitude, fix.longitude, city)
+                }
+                return cached!!
+            }
+        }
+        return cached ?: HOME_PLACE
+    }
+
+    private fun freshestLastKnownFix(context: Context): Location? {
+        return try {
+            val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
+            val network = try { lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) } catch (_: Exception) { null }
+            val gps = try { lm.getLastKnownLocation(LocationManager.GPS_PROVIDER) } catch (_: Exception) { null }
+            listOfNotNull(network, gps).maxByOrNull { it.time }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
+        val out = FloatArray(1)
+        Location.distanceBetween(lat1, lon1, lat2, lon2, out)
+        return out[0]
+    }
+
+    private fun reverseGeocode(context: Context, lat: Double, lon: Double): String? {
+        return try {
+            @Suppress("DEPRECATION")
+            val results = Geocoder(context, Locale.US).getFromLocation(lat, lon, 1)
+            val addr = results?.firstOrNull() ?: return null
+            val city = addr.locality ?: addr.subAdminArea ?: return null
+            val state = addr.adminArea
+            if (state.isNullOrBlank()) city.uppercase(Locale.US)
+            else "${city.uppercase(Locale.US)}, ${state.uppercase(Locale.US)}"
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Weather
+    // ------------------------------------------------------------------
+
+    private fun rounded(value: Double): Double = (value * 100).roundToInt() / 100.0
+
+    /** Weather from the on-device cache, used only if the cache belongs to [place]. */
+    fun cachedWeather(context: Context, place: ResolvedPlace = getCachedPlace(context)): WeatherState {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val tagLat = prefs.getFloat("w_lat", Float.NaN).toDouble()
+        val tagLon = prefs.getFloat("w_lon", Float.NaN).toDouble()
+        val tagMatches = !tagLat.isNaN() && !tagLon.isNaN() &&
+            rounded(tagLat) == rounded(place.lat) && rounded(tagLon) == rounded(place.lon)
+        if (!tagMatches) {
+            // Cache belongs to another place (or was never written): neutral defaults.
+            return WeatherState(57, "Showers", "rain", 66, 52, 48, 59, "13 mph")
+        }
+        return WeatherState(
+            tempF = prefs.getInt("w_temp", 57),
+            condition = prefs.getString("w_cond", "Showers") ?: "Showers",
+            iconType = prefs.getString("w_icon", "rain") ?: "rain",
+            highF = prefs.getInt("w_high", 66),
+            lowF = prefs.getInt("w_low", 52),
+            precipPct = prefs.getInt("w_precip", 48),
+            feelsLikeF = prefs.getInt("w_feels", 59),
+            wind = prefs.getString("w_wind", "13 mph") ?: "13 mph"
+        )
+    }
+
+    fun fetchOrCachedWeather(context: Context): WeatherState {
+        val place = resolvePlace(context)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val fallback = cachedWeather(context, place)
+        return try {
+            val url = URL(
+                "https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}" +
+                    "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+                    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+                    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto"
+            )
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 5000
+                readTimeout = 5000
+                requestMethod = "GET"
+            }
+            if (conn.responseCode != 200) return fallback
+            val json = JSONObject(conn.inputStream.bufferedReader().readText())
+            val cur = json.getJSONObject("current")
+            val daily = json.getJSONObject("daily")
+            val code = cur.getInt("weather_code")
+            val (cond, icon) = mapWmoCode(code)
+            val updated = WeatherState(
+                tempF = cur.getDouble("temperature_2m").roundToInt(),
+                condition = cond,
+                iconType = icon,
+                highF = daily.getJSONArray("temperature_2m_max").getDouble(0).roundToInt(),
+                lowF = daily.getJSONArray("temperature_2m_min").getDouble(0).roundToInt(),
+                precipPct = daily.getJSONArray("precipitation_probability_max").getInt(0),
+                feelsLikeF = cur.getDouble("apparent_temperature").roundToInt(),
+                wind = "${cur.getDouble("wind_speed_10m").roundToInt()} mph"
+            )
+            prefs.edit()
+                .putInt("w_temp", updated.tempF)
+                .putString("w_cond", updated.condition)
+                .putString("w_icon", updated.iconType)
+                .putInt("w_high", updated.highF)
+                .putInt("w_low", updated.lowF)
+                .putInt("w_precip", updated.precipPct)
+                .putInt("w_feels", updated.feelsLikeF)
+                .putString("w_wind", updated.wind)
+                .putFloat("w_lat", place.lat.toFloat())
+                .putFloat("w_lon", place.lon.toFloat())
+                .putString("w_city", place.cityLabel)
+                .apply()
+            updated
+        } catch (_: Exception) {
+            fallback
+        }
+    }
+
+    private fun mapWmoCode(code: Int): Pair<String, String> = when (code) {
+        0, 1 -> "Clear" to "clear"
+        2, 3, 45, 48 -> "Cloudy" to "cloudy"
+        71, 73, 75, 77, 85, 86 -> "Snow" to "snow"
+        95, 96, 99 -> "Storm" to "storm"
+        else -> "Showers" to "rain"
+    }
+
+    // ------------------------------------------------------------------
+    // Calendar
+    // ------------------------------------------------------------------
+
+    fun getTodayAndPriorities(context: Context): Pair<String, String> {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return "Allow calendar access to see today's events." to
+                "Allow calendar access to see upcoming events."
+        }
+
+        return try {
+            val zone = ZoneId.systemDefault()
+            val today = LocalDate.now(zone)
+            val startMs = today.atStartOfDay(zone).toInstant().toEpochMilli()
+            val endTodayMs = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val endFiveMs = today.plusDays(6).atStartOfDay(zone).toInstant().toEpochMilli()
+
+            val todayList = mutableListOf<String>()
+            val upcomingList = mutableListOf<String>()
+
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+                .appendPath(startMs.toString())
+                .appendPath(endFiveMs.toString())
+                .build()
+
+            val proj = arrayOf(
+                CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.ALL_DAY
+            )
+
+            context.contentResolver.query(
+                uri, proj, null, null, "${CalendarContract.Instances.BEGIN} ASC"
+            )?.use { c ->
+                val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+                val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+                while (c.moveToNext()) {
+                    val title = c.getString(0) ?: continue
+                    val begin = c.getLong(1)
+                    val allDay = c.getInt(2) == 1
+                    val evZoned = java.time.Instant.ofEpochMilli(begin).atZone(zone)
+                    val evDate = evZoned.toLocalDate()
+
+                    if (begin < endTodayMs) {
+                        todayList.add(
+                            if (allDay) "• $title"
+                            else "${evZoned.format(timeFmt)} · $title"
+                        )
+                    } else if (upcomingList.size < 3) {
+                        upcomingList.add(
+                            "${upcomingList.size + 1}. $title — ${evDate.format(dateFmt)}"
+                        )
+                    }
+                }
+            }
+
+            val todayText = if (todayList.isEmpty()) {
+                "No calendar events today."
+            } else {
+                todayList.joinToString("\n")
+            }
+
+            val upcomingText = if (upcomingList.isEmpty()) {
+                "No upcoming calendar events."
+            } else {
+                upcomingList.joinToString("\n")
+            }
+
+            todayText to upcomingText
+        } catch (_: Exception) {
+            "Calendar unavailable." to "Calendar unavailable."
+        }
+    }
+
+    /** One-line description of the next upcoming event, or null if none / no permission. */
+    fun getNextEventLine(context: Context): String? {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR)
+            != PackageManager.PERMISSION_GRANTED
+        ) return null
+        return try {
+            val zone = ZoneId.systemDefault()
+            val nowMs = System.currentTimeMillis()
+            val endMs = LocalDate.now(zone).plusDays(7).atStartOfDay(zone).toInstant().toEpochMilli()
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+                .appendPath(nowMs.toString())
+                .appendPath(endMs.toString())
+                .build()
+            val proj = arrayOf(
+                CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN
+            )
+            context.contentResolver.query(
+                uri, proj, null, null, "${CalendarContract.Instances.BEGIN} ASC"
+            )?.use { c ->
+                if (!c.moveToFirst()) return null
+                val title = c.getString(0) ?: return null
+                val zoned = java.time.Instant.ofEpochMilli(c.getLong(1)).atZone(zone)
+                val whenText = zoned.format(DateTimeFormatter.ofPattern("EEE, MMM d · h:mm a", Locale.US))
+                "Next up: $title — $whenText"
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Boarding pass, countdowns, ticker
+    // ------------------------------------------------------------------
+
+    fun getBoardingPassDays(): Pair<String, String> {
+        val today = LocalDate.now(ZoneId.systemDefault())
+        val depart = LocalDate.of(2026, 12, 15)
+        val daysToGo = ChronoUnit.DAYS.between(today, depart)
+        return when {
+            daysToGo > 0 -> daysToGo.toString() to "DAYS TO GO"
+            daysToGo in -13..0 -> "Day ${(-daysToGo + 1)}" to "OF 14"
+            else -> "—" to "TRIP COMPLETE"
+        }
+    }
+
+    /** Upcoming countdowns only; a date that has passed drops out instead of clamping at 0. */
+    fun getCountdownItems(): List<Pair<String, Long>> {
+        val today = LocalDate.now(ZoneId.systemDefault())
+        val items = mutableListOf<Pair<String, Long>>()
+        val taiwanDays = ChronoUnit.DAYS.between(today, LocalDate.of(2026, 12, 15))
+        if (taiwanDays > 0) items.add("Taiwan departure (Dec 15, 2026)" to taiwanDays)
+        val hannoverDays = ChronoUnit.DAYS.between(today, LocalDate.of(2027, 3, 31))
+        if (hannoverDays > 0) items.add("Hannover training (Mar 31, 2027)" to hannoverDays)
+        return items
+    }
+
+    fun getAllCountdownsText(): String =
+        getCountdownItems().joinToString("  ·  ") { (label, days) -> "$label: $days days" }
+
+    /**
+     * Ticker items are built from live data (weather, next event, trip status)
+     * so the ticker never just repeats the countdown section verbatim.
+     */
+    fun getTickerItems(context: Context): List<String> {
+        val items = mutableListOf<String>()
+        val place = getCachedPlace(context)
+        val w = cachedWeather(context, place)
+        items.add("${place.cityLabel} — ${w.tempF}°F ${w.condition} · H ${w.highF}° L ${w.lowF}° · ${w.precipPct}% precip")
+        getNextEventLine(context)?.let { items.add(it) }
+        val today = LocalDate.now(ZoneId.systemDefault())
+        val taiwanDays = ChronoUnit.DAYS.between(today, LocalDate.of(2026, 12, 15))
+        when {
+            taiwanDays > 0 -> items.add("Taiwan family trip departs Tue, Dec 15 — $taiwanDays days to go")
+            taiwanDays in -13..0 -> items.add("Taiwan family trip — Day ${(-taiwanDays + 1)} of 14")
+        }
+        val hannoverDays = ChronoUnit.DAYS.between(today, LocalDate.of(2027, 3, 31))
+        if (hannoverDays > 0) items.add("Hannover training trip — $hannoverDays days to go (departs Mar 31, 2027)")
+        return items
+    }
+
+    fun getTickerItem(context: Context): Pair<String, String> {
+        val items = getTickerItems(context)
+        if (items.isEmpty()) return "" to ""
+        val idx = ((getTickerIndex(context) % items.size) + items.size) % items.size
+        return items[idx] to "${idx + 1} / ${items.size}"
+    }
+
+    fun formattedNowTime(): String =
+        LocalTime.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
+
+    fun formattedTodayDate(): String =
+        LocalDate.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US))
+}
