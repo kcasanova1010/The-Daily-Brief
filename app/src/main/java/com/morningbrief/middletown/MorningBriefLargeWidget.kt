@@ -94,6 +94,14 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
                 else -> R.drawable.ic_weather_rain
             }
             views.setImageViewResource(R.id.imgWeather, iconRes)
+            val washRes = when (weather.iconType) {
+                "clear" -> R.drawable.bg_wash_clear
+                "cloudy" -> R.drawable.bg_wash_cloudy
+                "storm" -> R.drawable.bg_wash_storm
+                "snow" -> R.drawable.bg_wash_snow
+                else -> R.drawable.bg_wash_rain
+            }
+            views.setInt(R.id.weatherRow, "setBackgroundResource", washRes)
             views.setTextViewText(R.id.txtWeatherTemp, "${weather.tempF}°F ${weather.condition}")
             views.setTextViewText(
                 R.id.txtWeatherMeta,
@@ -106,6 +114,13 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
             val langIdx = BriefData.getLangIndex(context)
             val lang = BriefData.LANGUAGES[langIdx]
             views.setTextViewText(R.id.txtLangTitle, lang.title)
+            val flagRes = when (langIdx) {
+                1 -> R.drawable.flag_jp
+                2 -> R.drawable.flag_de
+                3 -> R.drawable.flag_es
+                else -> R.drawable.flag_tw
+            }
+            views.setImageViewResource(R.id.imgLangFlag, flagRes)
             val phrases = BriefData.todaysPhraseList(context)
             val phraseIds = listOf(R.id.txtPhrase1, R.id.txtPhrase2, R.id.txtPhrase3)
             val speakIds = listOf(R.id.btnSpeak1, R.id.btnSpeak2, R.id.btnSpeak3)
