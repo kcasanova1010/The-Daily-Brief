@@ -477,9 +477,9 @@ object BriefData {
         val today = LocalDate.now(ZoneId.systemDefault())
         val items = mutableListOf<Pair<String, Long>>()
         val taiwanDays = ChronoUnit.DAYS.between(today, LocalDate.of(2026, 12, 15))
-        if (taiwanDays > 0) items.add("Taiwan departure (Dec 15, 2026)" to taiwanDays)
+        if (taiwanDays > 0) items.add("Taiwan \u00b7 Dec 15" to taiwanDays)
         val hannoverDays = ChronoUnit.DAYS.between(today, LocalDate.of(2027, 3, 31))
-        if (hannoverDays > 0) items.add("Hannover training (Mar 31, 2027)" to hannoverDays)
+        if (hannoverDays > 0) items.add("Hannover \u00b7 Mar 31" to hannoverDays)
         return items
     }
 
