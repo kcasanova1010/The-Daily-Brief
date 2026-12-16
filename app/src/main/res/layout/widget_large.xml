@@ -140,10 +140,11 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <View
+            <ImageView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:background="@drawable/bg_sq_teal" />
+                android:background="@drawable/bg_sq_teal"
+                android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -272,10 +273,11 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <View
+            <ImageView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:background="@drawable/bg_sq_red" />
+                android:background="@drawable/bg_sq_red"
+                android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -329,10 +331,11 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <View
+            <ImageView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:background="@drawable/bg_sq_red" />
+                android:background="@drawable/bg_sq_red"
+                android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -404,12 +407,13 @@
                         android:textColor="#5C574E"
                         android:textSize="10.5sp" />
 
-                    <View
+                    <ImageView
                         android:id="@+id/tabLangBar0"
                         android:layout_width="26dp"
                         android:layout_height="2dp"
                         android:layout_marginTop="2dp"
-                        android:background="@drawable/bg_tab_active" />
+                        android:background="@drawable/bg_tab_active"
+                        android:contentDescription="@null" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -429,12 +433,13 @@
                         android:textColor="#5C574E"
                         android:textSize="10.5sp" />
 
-                    <View
+                    <ImageView
                         android:id="@+id/tabLangBar1"
                         android:layout_width="26dp"
                         android:layout_height="2dp"
                         android:layout_marginTop="2dp"
-                        android:background="@drawable/bg_tab_inactive" />
+                        android:background="@drawable/bg_tab_inactive"
+                        android:contentDescription="@null" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -454,12 +459,13 @@
                         android:textColor="#5C574E"
                         android:textSize="10.5sp" />
 
-                    <View
+                    <ImageView
                         android:id="@+id/tabLangBar2"
                         android:layout_width="26dp"
                         android:layout_height="2dp"
                         android:layout_marginTop="2dp"
-                        android:background="@drawable/bg_tab_inactive" />
+                        android:background="@drawable/bg_tab_inactive"
+                        android:contentDescription="@null" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -479,12 +485,13 @@
                         android:textColor="#5C574E"
                         android:textSize="10.5sp" />
 
-                    <View
+                    <ImageView
                         android:id="@+id/tabLangBar3"
                         android:layout_width="26dp"
                         android:layout_height="2dp"
                         android:layout_marginTop="2dp"
-                        android:background="@drawable/bg_tab_inactive" />
+                        android:background="@drawable/bg_tab_inactive"
+                        android:contentDescription="@null" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -665,10 +672,11 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <View
+            <ImageView
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:background="@drawable/bg_sq_dark" />
+                android:background="@drawable/bg_sq_dark"
+                android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
