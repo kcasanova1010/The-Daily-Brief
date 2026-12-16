@@ -21,7 +21,7 @@
             android:letterSpacing="0.02"
             android:text="The Daily Brief"
             android:textColor="#1A1917"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
@@ -103,7 +103,7 @@
             android:fontFamily="serif"
             android:text="57°F Showers"
             android:textColor="#1A1917"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -355,7 +355,8 @@
             android:layout_marginTop="4dp"
             android:background="@drawable/bg_lang_tw"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -397,7 +398,7 @@
                     android:layout_weight="1"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingVertical="2dp">
+                    android:paddingVertical="1dp">
 
                     <TextView
                         android:id="@+id/tabLangText0"
@@ -423,7 +424,7 @@
                     android:layout_weight="1"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingVertical="2dp">
+                    android:paddingVertical="1dp">
 
                     <TextView
                         android:id="@+id/tabLangText1"
@@ -449,7 +450,7 @@
                     android:layout_weight="1"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingVertical="2dp">
+                    android:paddingVertical="1dp">
 
                     <TextView
                         android:id="@+id/tabLangText2"
@@ -475,7 +476,7 @@
                     android:layout_weight="1"
                     android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingVertical="2dp">
+                    android:paddingVertical="1dp">
 
                     <TextView
                         android:id="@+id/tabLangText3"
@@ -499,7 +500,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_marginTop="4dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -517,7 +518,7 @@
                         android:fontFamily="serif"
                         android:maxLines="2"
                         android:textColor="#1A1917"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/txtPhraseRomaji1"
@@ -527,7 +528,7 @@
                         android:ellipsize="end"
                         android:maxLines="2"
                         android:textColor="#3A372F"
-                        android:textSize="11sp" />
+                        android:textSize="10.5sp" />
 
                     <TextView
                         android:id="@+id/txtPhraseEnglish1"
@@ -555,7 +556,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
+                android:layout_marginTop="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -573,7 +574,7 @@
                         android:fontFamily="serif"
                         android:maxLines="2"
                         android:textColor="#1A1917"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/txtPhraseRomaji2"
@@ -583,7 +584,7 @@
                         android:ellipsize="end"
                         android:maxLines="2"
                         android:textColor="#3A372F"
-                        android:textSize="11sp" />
+                        android:textSize="10.5sp" />
 
                     <TextView
                         android:id="@+id/txtPhraseEnglish2"
@@ -611,7 +612,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
+                android:layout_marginTop="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -629,7 +630,7 @@
                         android:fontFamily="serif"
                         android:maxLines="2"
                         android:textColor="#1A1917"
-                        android:textSize="16sp" />
+                        android:textSize="15sp" />
 
                     <TextView
                         android:id="@+id/txtPhraseRomaji3"
@@ -639,7 +640,7 @@
                         android:ellipsize="end"
                         android:maxLines="2"
                         android:textColor="#3A372F"
-                        android:textSize="11sp" />
+                        android:textSize="10.5sp" />
 
                     <TextView
                         android:id="@+id/txtPhraseEnglish3"
@@ -664,11 +665,11 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- COUNTDOWNS -->
+        <!-- COUNTDOWNS: one merged line so it can never be crowded out -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -679,23 +680,17 @@
                 android:contentDescription="@null" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/txtCountdowns"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:letterSpacing="0.12"
-                android:text="COUNTDOWNS"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:textColor="#1A1917"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/txtCountdowns"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:textColor="#1A1917"
-            android:textSize="11sp" />
     </LinearLayout>
 
     <!-- BOARDING PASS STRIP -->
