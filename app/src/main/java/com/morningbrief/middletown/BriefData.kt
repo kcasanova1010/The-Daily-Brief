@@ -5,7 +5,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Geocoder
 import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Looper
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import org.json.JSONObject
@@ -17,6 +21,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 data class WeatherState(
@@ -43,6 +50,12 @@ data class LangPack(
         phrasesForDay(dayOfYear).split("\n").map { it.trim() }.filter { it.isNotEmpty() }
 }
 
+data class PhraseParts(
+    val english: String,
+    val romanization: String?,
+    val native: String
+)
+
 data class ResolvedPlace(
     val lat: Double,
     val lon: Double,
@@ -60,6 +73,7 @@ object BriefData {
 
     private const val LOC_MAX_AGE_MS = 3L * 60L * 60L * 1000L // re-resolve after 3 hours
     private const val LOC_MOVE_THRESHOLD_M = 10_000f           // or after moving 10 km
+    private const val LAST_KNOWN_FRESH_MS = 60L * 60L * 1000L // last-known fixes older than 1 h are not trusted
 
     val LANGUAGES = listOf(
         LangPack(
@@ -169,6 +183,24 @@ object BriefData {
     fun speakableText(phraseLine: String): String =
         phraseLine.substringAfterLast(" — ").trim().ifEmpty { phraseLine.trim() }
 
+    /**
+     * Split a phrase line into its display parts for the Space-style stacked
+     * layout: native script is the hero line, romanization second (Mandarin /
+     * Japanese only), English last.
+     */
+    fun phraseParts(phraseLine: String): PhraseParts {
+        val parts = phraseLine.split(" \u2014 ").map { it.trim() }
+        return when {
+            parts.size >= 3 -> PhraseParts(
+                english = parts.first(),
+                romanization = parts.subList(1, parts.size - 1).joinToString(" \u2014 "),
+                native = parts.last()
+            )
+            parts.size == 2 -> PhraseParts(english = parts[0], romanization = null, native = parts[1])
+            else -> PhraseParts(english = "", romanization = null, native = phraseLine.trim())
+        }
+    }
+
     fun getTickerIndex(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("ticker_idx", 0)
 
@@ -196,10 +228,16 @@ object BriefData {
 
     /**
      * Resolve the device's current place.
-     * Fallback chain: fresh last-known fix → cached fix → Middletown (home).
-     * The cached fix is refreshed when it is older than 3 hours or the device
-     * has moved more than 10 km from it. Call from a background thread
-     * (reverse geocoding can block).
+     *
+     * v2.4 fix: the old version only read the *last-known* location, which on
+     * modern phones is written by Google's fused provider (Maps, Uber) into a
+     * different slot than the NETWORK/GPS providers expose — so after a flight
+     * the freshest last-known could stay stuck on the departure city forever,
+     * and the old code re-stamped it as current on every refresh. Now:
+     * 1. Actively request one fresh fix (network, then GPS) with a timeout.
+     * 2. Otherwise accept a last-known fix only if it is under an hour old.
+     * 3. Otherwise keep the cached place WITHOUT re-stamping its timestamp.
+     * Call from a background thread (geocoding + fix wait can block).
      */
     fun resolvePlace(context: Context): ResolvedPlace {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -208,27 +246,101 @@ object BriefData {
         val cached = if (hasCached) getCachedPlace(context) else null
 
         if (hasLocationPermission(context)) {
-            val fix = freshestLastKnownFix(context)
-            if (fix != null) {
-                val now = System.currentTimeMillis()
-                val stale = cached == null || (now - cachedTs) > LOC_MAX_AGE_MS
-                val moved = cached != null && distanceMeters(fix.latitude, fix.longitude, cached.lat, cached.lon) > LOC_MOVE_THRESHOLD_M
-                if (stale || moved) {
-                    val city = reverseGeocode(context, fix.latitude, fix.longitude)
+            val active = activeFix(context)
+            if (active != null) {
+                val moved = cached == null ||
+                    distanceMeters(active.latitude, active.longitude, cached.lat, cached.lon) > LOC_MOVE_THRESHOLD_M
+                val stale = cached == null ||
+                    (System.currentTimeMillis() - cachedTs) > LOC_MAX_AGE_MS
+                if (moved || stale) {
+                    val city = reverseGeocode(context, active.latitude, active.longitude)
                         ?: cached?.cityLabel
                         ?: HOME_LABEL
-                    prefs.edit()
-                        .putFloat("loc_lat", fix.latitude.toFloat())
-                        .putFloat("loc_lon", fix.longitude.toFloat())
-                        .putLong("loc_ts", now)
-                        .putString("loc_city", city)
-                        .apply()
-                    return ResolvedPlace(fix.latitude, fix.longitude, city)
+                    savePlace(prefs, active.latitude, active.longitude, city)
+                    return ResolvedPlace(active.latitude, active.longitude, city)
+                }
+                return cached!!
+            }
+            val lastKnown = freshestLastKnownFix(context)
+            if (lastKnown != null &&
+                System.currentTimeMillis() - lastKnown.time <= LAST_KNOWN_FRESH_MS
+            ) {
+                if (cached == null ||
+                    distanceMeters(lastKnown.latitude, lastKnown.longitude, cached.lat, cached.lon) > LOC_MOVE_THRESHOLD_M
+                ) {
+                    val city = reverseGeocode(context, lastKnown.latitude, lastKnown.longitude)
+                        ?: cached?.cityLabel
+                        ?: HOME_LABEL
+                    savePlace(prefs, lastKnown.latitude, lastKnown.longitude, city)
+                    return ResolvedPlace(lastKnown.latitude, lastKnown.longitude, city)
                 }
                 return cached!!
             }
         }
         return cached ?: HOME_PLACE
+    }
+
+    private fun savePlace(prefs: android.content.SharedPreferences, lat: Double, lon: Double, city: String) {
+        prefs.edit()
+            .putFloat("loc_lat", lat.toFloat())
+            .putFloat("loc_lon", lon.toFloat())
+            .putLong("loc_ts", System.currentTimeMillis())
+            .putString("loc_city", city)
+            .apply()
+    }
+
+    /** One actively-requested fix: network provider first (fast, works indoors), GPS second. */
+    private fun activeFix(context: Context): Location? {
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
+        for (provider in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+            val fix = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    currentLocationModern(lm, provider)
+                } else {
+                    currentLocationLegacy(lm, provider)
+                }
+            } catch (_: Exception) {
+                null
+            }
+            if (fix != null) return fix
+        }
+        return null
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private fun currentLocationModern(lm: LocationManager, provider: String): Location? {
+        val latch = CountDownLatch(1)
+        val holder = arrayOfNulls<Location>(1)
+        lm.getCurrentLocation(provider, null, Executor { it.run() }) { loc ->
+            holder[0] = loc
+            latch.countDown()
+        }
+        latch.await(6, TimeUnit.SECONDS)
+        return holder[0]
+    }
+
+    private fun currentLocationLegacy(lm: LocationManager, provider: String): Location? {
+        val latch = CountDownLatch(1)
+        val holder = arrayOfNulls<Location>(1)
+        val listener = object : LocationListener {
+            override fun onLocationChanged(loc: Location) {
+                holder[0] = loc
+                latch.countDown()
+            }
+
+            override fun onStatusChanged(p: String?, status: Int, extras: Bundle?) {}
+            override fun onProviderEnabled(p: String) {}
+            override fun onProviderDisabled(p: String) {
+                latch.countDown()
+            }
+        }
+        lm.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+        latch.await(6, TimeUnit.SECONDS)
+        try {
+            lm.removeUpdates(listener)
+        } catch (_: Exception) {
+        }
+        return holder[0]
     }
 
     private fun freshestLastKnownFix(context: Context): Location? {
@@ -423,6 +535,58 @@ object BriefData {
             todayText to upcomingText
         } catch (_: Exception) {
             "Calendar unavailable." to "Calendar unavailable."
+        }
+    }
+
+    /**
+     * Today's events as (title, timeLabel) pairs for the Space-style
+     * two-column rows in the large widget. Time label is a range for timed
+     * events, "All day" for all-day events.
+     */
+    fun getTodayEvents(context: Context): List<Pair<String, String>> {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return listOf("Allow calendar access to see today's events." to "")
+        }
+        return try {
+            val zone = ZoneId.systemDefault()
+            val today = LocalDate.now(zone)
+            val startMs = today.atStartOfDay(zone).toInstant().toEpochMilli()
+            val endMs = today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+                .appendPath(startMs.toString())
+                .appendPath(endMs.toString())
+                .build()
+            val proj = arrayOf(
+                CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.END,
+                CalendarContract.Instances.ALL_DAY
+            )
+            val out = mutableListOf<Pair<String, String>>()
+            context.contentResolver.query(
+                uri, proj, null, null, "${CalendarContract.Instances.BEGIN} ASC"
+            )?.use { c ->
+                val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+                while (c.moveToNext()) {
+                    val title = c.getString(0) ?: continue
+                    val begin = c.getLong(1)
+                    val end = c.getLong(2)
+                    val allDay = c.getInt(3) == 1
+                    val label = if (allDay) {
+                        "All day"
+                    } else {
+                        val b = java.time.Instant.ofEpochMilli(begin).atZone(zone).format(timeFmt)
+                        val e = java.time.Instant.ofEpochMilli(end).atZone(zone).format(timeFmt)
+                        if (end > begin) "$b \u2013 $e" else b
+                    }
+                    out.add(title to label)
+                }
+            }
+            if (out.isEmpty()) listOf("No calendar events today." to "") else out
+        } catch (_: Exception) {
+            listOf("Calendar unavailable." to "")
         }
     }
 
