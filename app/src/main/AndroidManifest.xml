@@ -4,6 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <!-- Lets the app find the device's text-to-speech engine (Android 11+). -->
     <queries>
@@ -43,6 +44,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.morningbrief.middletown.ACTION_LANG_PREV" />
                 <action android:name="com.morningbrief.middletown.ACTION_LANG_NEXT" />
+                <action android:name="com.morningbrief.middletown.ACTION_LANG_SET" />
                 <action android:name="com.morningbrief.middletown.ACTION_TICKER_NEXT" />
                 <action android:name="com.morningbrief.middletown.ACTION_REFRESH" />
             </intent-filter>
