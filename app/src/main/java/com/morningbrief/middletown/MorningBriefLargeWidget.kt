@@ -154,10 +154,10 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
             }
             views.setImageViewResource(R.id.imgLangFlag, flagRes)
             val cardRes = when (langIdx) {
-                1 -> R.drawable.bg_lang_jp
-                2 -> R.drawable.bg_lang_de
-                3 -> R.drawable.bg_lang_es
-                else -> R.drawable.bg_lang_tw
+                1 -> R.drawable.bg_langflag_jp
+                2 -> R.drawable.bg_langflag_de
+                3 -> R.drawable.bg_langflag_es
+                else -> R.drawable.bg_langflag_tw
             }
             views.setInt(R.id.langCard, "setBackgroundResource", cardRes)
 
