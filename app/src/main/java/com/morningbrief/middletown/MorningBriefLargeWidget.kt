@@ -204,7 +204,11 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
                 }
             }
 
-            views.setTextViewText(R.id.txtCountdowns, BriefData.getAllCountdownsText())
+            val countdowns = BriefData.getAllCountdownsText()
+            val countdownStyled = SpannableString("COUNTDOWNS  $countdowns").apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, "COUNTDOWNS".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            views.setTextViewText(R.id.txtCountdowns, countdownStyled)
 
             val (bNum, bUnit) = BriefData.getBoardingPassDays()
             views.setTextViewText(R.id.txtBoardingDays, bNum)
