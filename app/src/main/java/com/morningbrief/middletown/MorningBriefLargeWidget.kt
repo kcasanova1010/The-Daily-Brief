@@ -6,6 +6,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.view.View
 import android.widget.RemoteViews
 import kotlin.concurrent.thread
 
@@ -14,8 +21,13 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
     companion object {
         const val ACTION_LANG_PREV = "com.morningbrief.middletown.ACTION_LANG_PREV"
         const val ACTION_LANG_NEXT = "com.morningbrief.middletown.ACTION_LANG_NEXT"
+        const val ACTION_LANG_SET = "com.morningbrief.middletown.ACTION_LANG_SET"
         const val ACTION_TICKER_NEXT = "com.morningbrief.middletown.ACTION_TICKER_NEXT"
         const val ACTION_REFRESH = "com.morningbrief.middletown.ACTION_REFRESH"
+        const val EXTRA_LANG_INDEX = "com.morningbrief.middletown.EXTRA_LANG_INDEX"
+
+        private val TAB_LABELS = listOf("Mandarin", "Japanese", "German", "Spanish")
+        private const val INK = "#1A1917"
 
         /** Full refresh: fetch fresh weather, then render. Used by manual refresh and permission grants. */
         fun updateAll(context: Context) {
@@ -68,9 +80,10 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(context)
             val ids = mgr.getAppWidgetIds(ComponentName(context, MorningBriefLargeWidget::class.java))
             if (ids.isEmpty()) return
-            val (todayText, prioText) = BriefData.getTodayAndPriorities(context)
+            val events = BriefData.getTodayEvents(context)
+            val (_, prioText) = BriefData.getTodayAndPriorities(context)
             for (id in ids) {
-                val views = buildViews(context, weather, todayText, prioText)
+                val views = buildViews(context, weather, events, prioText)
                 mgr.updateAppWidget(id, views)
             }
         }
@@ -78,7 +91,7 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
         private fun buildViews(
             context: Context,
             weather: WeatherState,
-            todayText: String,
+            events: List<Pair<String, String>>,
             prioText: String
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_large)
@@ -108,9 +121,28 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
                 "H ${weather.highF}° L ${weather.lowF}° · ${weather.precipPct}% · Feels ${weather.feelsLikeF}° · ${weather.wind}"
             )
 
-            views.setTextViewText(R.id.txtToday, todayText)
+            // TODAY — Space-style two-column rows: title left, time right.
+            val rowIds = listOf(R.id.eventRow1, R.id.eventRow2, R.id.eventRow3, R.id.eventRow4)
+            val titleIds = listOf(R.id.txtEventTitle1, R.id.txtEventTitle2, R.id.txtEventTitle3, R.id.txtEventTitle4)
+            val timeIds = listOf(R.id.txtEventTime1, R.id.txtEventTime2, R.id.txtEventTime3, R.id.txtEventTime4)
+            val shown: List<Pair<String, String>> = when {
+                events.size <= 4 -> events
+                else -> events.take(3) + ("${events.size - 3} more events today" to "")
+            }
+            for (i in rowIds.indices) {
+                val ev = shown.getOrNull(i)
+                if (ev == null) {
+                    views.setViewVisibility(rowIds[i], View.GONE)
+                } else {
+                    views.setViewVisibility(rowIds[i], View.VISIBLE)
+                    views.setTextViewText(titleIds[i], ev.first)
+                    views.setTextViewText(timeIds[i], ev.second)
+                }
+            }
+
             views.setTextViewText(R.id.txtPriorities, prioText)
 
+            // LANGUAGES — Space-style: flag + title, tappable tabs, tinted card.
             val langIdx = BriefData.getLangIndex(context)
             val lang = BriefData.LANGUAGES[langIdx]
             views.setTextViewText(R.id.txtLangTitle, lang.title)
@@ -121,12 +153,49 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
                 else -> R.drawable.flag_tw
             }
             views.setImageViewResource(R.id.imgLangFlag, flagRes)
+            val cardRes = when (langIdx) {
+                1 -> R.drawable.bg_lang_jp
+                2 -> R.drawable.bg_lang_de
+                3 -> R.drawable.bg_lang_es
+                else -> R.drawable.bg_lang_tw
+            }
+            views.setInt(R.id.langCard, "setBackgroundResource", cardRes)
+
+            val tabIds = listOf(R.id.tabLang0, R.id.tabLang1, R.id.tabLang2, R.id.tabLang3)
+            val tabTextIds = listOf(R.id.tabLangText0, R.id.tabLangText1, R.id.tabLangText2, R.id.tabLangText3)
+            val tabBarIds = listOf(R.id.tabLangBar0, R.id.tabLangBar1, R.id.tabLangBar2, R.id.tabLangBar3)
+            for (i in TAB_LABELS.indices) {
+                views.setOnClickPendingIntent(tabIds[i], langSetIntent(context, i, 21 + i))
+                if (i == langIdx) {
+                    val styled = SpannableString(TAB_LABELS[i]).apply {
+                        setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        setSpan(ForegroundColorSpan(Color.parseColor(INK)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                    views.setTextViewText(tabTextIds[i], styled)
+                    views.setInt(tabBarIds[i], "setBackgroundResource", R.drawable.bg_tab_active)
+                } else {
+                    views.setTextViewText(tabTextIds[i], TAB_LABELS[i])
+                    views.setInt(tabBarIds[i], "setBackgroundResource", R.drawable.bg_tab_inactive)
+                }
+            }
+
+            // Phrases — native script is the hero line, then romanization, then English.
             val phrases = BriefData.todaysPhraseList(context)
-            val phraseIds = listOf(R.id.txtPhrase1, R.id.txtPhrase2, R.id.txtPhrase3)
+            val nativeIds = listOf(R.id.txtPhraseNative1, R.id.txtPhraseNative2, R.id.txtPhraseNative3)
+            val romajiIds = listOf(R.id.txtPhraseRomaji1, R.id.txtPhraseRomaji2, R.id.txtPhraseRomaji3)
+            val englishIds = listOf(R.id.txtPhraseEnglish1, R.id.txtPhraseEnglish2, R.id.txtPhraseEnglish3)
             val speakIds = listOf(R.id.btnSpeak1, R.id.btnSpeak2, R.id.btnSpeak3)
-            for (i in phraseIds.indices) {
+            for (i in nativeIds.indices) {
                 val line = phrases.getOrNull(i).orEmpty()
-                views.setTextViewText(phraseIds[i], line)
+                val parts = BriefData.phraseParts(line)
+                views.setTextViewText(nativeIds[i], parts.native)
+                if (parts.romanization.isNullOrBlank()) {
+                    views.setViewVisibility(romajiIds[i], View.GONE)
+                } else {
+                    views.setViewVisibility(romajiIds[i], View.VISIBLE)
+                    views.setTextViewText(romajiIds[i], parts.romanization)
+                }
+                views.setTextViewText(englishIds[i], parts.english)
                 if (line.isNotEmpty()) {
                     views.setOnClickPendingIntent(
                         speakIds[i],
@@ -134,8 +203,6 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
                     )
                 }
             }
-            val dots = (0 until BriefData.LANGUAGES.size).joinToString(" ") { if (it == langIdx) "●" else "○" }
-            views.setTextViewText(R.id.txtLangDots, dots)
 
             views.setTextViewText(R.id.txtCountdowns, BriefData.getAllCountdownsText())
 
@@ -147,8 +214,6 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.txtTicker, tText)
             views.setTextViewText(R.id.txtTickerCount, tCount)
 
-            views.setOnClickPendingIntent(R.id.btnLangPrev, broadcastIntent(context, ACTION_LANG_PREV, 1))
-            views.setOnClickPendingIntent(R.id.btnLangNext, broadcastIntent(context, ACTION_LANG_NEXT, 2))
             views.setOnClickPendingIntent(R.id.tickerBar, broadcastIntent(context, ACTION_TICKER_NEXT, 3))
             views.setOnClickPendingIntent(R.id.weatherRow, broadcastIntent(context, ACTION_REFRESH, 4))
             return views
@@ -156,6 +221,17 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
 
         private fun broadcastIntent(context: Context, action: String, reqCode: Int): PendingIntent {
             val intent = Intent(context, MorningBriefLargeWidget::class.java).apply { this.action = action }
+            return PendingIntent.getBroadcast(
+                context, reqCode, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun langSetIntent(context: Context, idx: Int, reqCode: Int): PendingIntent {
+            val intent = Intent(context, MorningBriefLargeWidget::class.java).apply {
+                action = ACTION_LANG_SET
+                putExtra(EXTRA_LANG_INDEX, idx)
+            }
             return PendingIntent.getBroadcast(
                 context, reqCode, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -191,6 +267,12 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
             }
             ACTION_LANG_NEXT -> {
                 BriefData.setLangIndex(context, BriefData.getLangIndex(context) + 1)
+                renderCached(context)
+                refreshWeatherInBackground(context)
+            }
+            ACTION_LANG_SET -> {
+                val idx = intent.getIntExtra(EXTRA_LANG_INDEX, BriefData.getLangIndex(context))
+                BriefData.setLangIndex(context, idx)
                 renderCached(context)
                 refreshWeatherInBackground(context)
             }
