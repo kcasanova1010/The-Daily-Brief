@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="480dp"
-        android:height="320dp"
-        android:drawable="@drawable/flag_de"
-        android:gravity="center" />
+    <!-- Germany: tricolor as a gradient shape (rounded corners), faded by the veil -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#DD0000"
+                android:endColor="#FFCC00"
+                android:startColor="#000000"
+                android:type="linear" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#D9F8F4EA" />
