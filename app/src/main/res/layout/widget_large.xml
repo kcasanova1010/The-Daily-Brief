@@ -75,7 +75,7 @@
             android:contentDescription="@null" />
     </LinearLayout>
 
-    <!-- WEATHER ROW -->
+    <!-- WEATHER ROW (unchanged in v2.4 — Kevin likes it as is) -->
     <LinearLayout
         android:id="@+id/weatherRow"
         android:layout_width="match_parent"
@@ -134,36 +134,159 @@
         android:paddingVertical="3dp">
 
         <!-- TODAY -->
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.12"
-            android:text="TODAY"
-            android:textColor="#1A1917"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/txtToday"
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_sq_teal" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:letterSpacing="0.12"
+                android:text="TODAY"
+                android:textColor="#1A1917"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/eventRow1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:ellipsize="end"
-            android:maxLines="3"
-            android:text="No events today."
-            android:textColor="#5C574E"
-            android:textSize="12sp" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtEventTitle1"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="#1A1917"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtEventTime1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="end"
+                android:textColor="#5C574E"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/eventRow2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtEventTitle2"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="#1A1917"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtEventTime2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="end"
+                android:textColor="#5C574E"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/eventRow3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtEventTitle3"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="#1A1917"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtEventTime3"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="end"
+                android:textColor="#5C574E"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/eventRow4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtEventTitle4"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textColor="#1A1917"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/txtEventTime4"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:gravity="end"
+                android:textColor="#5C574E"
+                android:textSize="10.5sp" />
+        </LinearLayout>
 
         <!-- TOP PRIORITIES -->
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:letterSpacing="0.12"
-            android:text="TOP PRIORITIES"
-            android:textColor="#1A1917"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_sq_red" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:letterSpacing="0.12"
+                android:text="TOP PRIORITIES"
+                android:textColor="#1A1917"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/txtPriorities"
@@ -181,7 +304,6 @@
             android:id="@+id/hdrOvernight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
             android:letterSpacing="0.12"
             android:text="OVERNIGHT MAIL"
             android:textColor="#1A1917"
@@ -193,9 +315,8 @@
             android:id="@+id/txtOvernight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
-            android:maxLines="1"
             android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="#1A1917"
             android:textSize="11.5sp"
             android:visibility="gone" />
@@ -208,53 +329,28 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:letterSpacing="0.12"
-                android:text="LANGUAGES"
-                android:textColor="#1A1917"
-                android:textSize="10.5sp"
-                android:textStyle="bold" />
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_sq_red" />
 
             <TextView
-                android:id="@+id/btnLangPrev"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_lang_btn"
-                android:gravity="center"
-                android:text="‹"
-                android:textColor="#1A1917"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtLangDots"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="6dp"
-                android:text="● ○ ○ ○"
-                android:textColor="#B22222"
-                android:textSize="9sp" />
-
-            <TextView
-                android:id="@+id/btnLangNext"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_lang_btn"
-                android:gravity="center"
-                android:text="›"
+                android:layout_marginStart="6dp"
+                android:letterSpacing="0.12"
+                android:text="LANGUAGES — TODAY'S THREE"
                 android:textColor="#1A1917"
-                android:textSize="20sp"
+                android:textSize="10.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/langCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:background="@drawable/bg_lang_card"
+            android:background="@drawable/bg_lang_tw"
             android:orientation="vertical"
             android:padding="8dp">
 
@@ -284,23 +380,158 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Language tabs, Space-style -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/txtPhrase1"
+                <LinearLayout
+                    android:id="@+id/tabLang0"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:lineSpacingExtra="1dp"
-                    android:maxLines="3"
-                    android:textColor="#1A1917"
-                    android:textSize="11.5sp" />
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="2dp">
+
+                    <TextView
+                        android:id="@+id/tabLangText0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mandarin"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+
+                    <View
+                        android:id="@+id/tabLangBar0"
+                        android:layout_width="26dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/bg_tab_active" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tabLang1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="2dp">
+
+                    <TextView
+                        android:id="@+id/tabLangText1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Japanese"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+
+                    <View
+                        android:id="@+id/tabLangBar1"
+                        android:layout_width="26dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/bg_tab_inactive" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tabLang2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="2dp">
+
+                    <TextView
+                        android:id="@+id/tabLangText2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="German"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+
+                    <View
+                        android:id="@+id/tabLangBar2"
+                        android:layout_width="26dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/bg_tab_inactive" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tabLang3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingVertical="2dp">
+
+                    <TextView
+                        android:id="@+id/tabLangText3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Spanish"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+
+                    <View
+                        android:id="@+id/tabLangBar3"
+                        android:layout_width="26dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="2dp"
+                        android:background="@drawable/bg_tab_inactive" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Phrase 1: native hero, romanization, English -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txtPhraseNative1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="serif"
+                        android:maxLines="2"
+                        android:textColor="#1A1917"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/txtPhraseRomaji1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#3A372F"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/txtPhraseEnglish1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
 
                 <ImageView
                     android:id="@+id/btnSpeak1"
@@ -313,23 +544,50 @@
                     android:src="@drawable/ic_speak" />
             </LinearLayout>
 
+            <!-- Phrase 2 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="7dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/txtPhrase2"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:lineSpacingExtra="1dp"
-                    android:maxLines="3"
-                    android:textColor="#1A1917"
-                    android:textSize="11.5sp" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txtPhraseNative2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="serif"
+                        android:maxLines="2"
+                        android:textColor="#1A1917"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/txtPhraseRomaji2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#3A372F"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/txtPhraseEnglish2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
 
                 <ImageView
                     android:id="@+id/btnSpeak2"
@@ -342,23 +600,50 @@
                     android:src="@drawable/ic_speak" />
             </LinearLayout>
 
+            <!-- Phrase 3 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="7dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/txtPhrase3"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:lineSpacingExtra="1dp"
-                    android:maxLines="3"
-                    android:textColor="#1A1917"
-                    android:textSize="11.5sp" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txtPhraseNative3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fontFamily="serif"
+                        android:maxLines="2"
+                        android:textColor="#1A1917"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/txtPhraseRomaji3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#3A372F"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/txtPhraseEnglish3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="#5C574E"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
 
                 <ImageView
                     android:id="@+id/btnSpeak3"
@@ -373,15 +658,28 @@
         </LinearLayout>
 
         <!-- COUNTDOWNS -->
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:letterSpacing="0.12"
-            android:text="COUNTDOWNS"
-            android:textColor="#1A1917"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/bg_sq_dark" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:letterSpacing="0.12"
+                android:text="COUNTDOWNS"
+                android:textColor="#1A1917"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/txtCountdowns"
