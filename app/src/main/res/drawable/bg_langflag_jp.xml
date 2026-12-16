@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Japan: white field + red disc, shapes only so corners stay rounded -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
     <item
-        android:width="480dp"
-        android:height="320dp"
-        android:drawable="@drawable/flag_jp"
-        android:gravity="center" />
+        android:width="110dp"
+        android:height="110dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#BC002D" />
+        </shape>
+    </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#D9F8F4EA" />
