@@ -1,10 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Taiwan flag rebuilt from shapes so every corner follows the card's rounded edge -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#DE2910" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
     <item
-        android:width="480dp"
-        android:height="320dp"
-        android:drawable="@drawable/flag_tw"
-        android:gravity="center" />
+        android:width="157dp"
+        android:height="100dp"
+        android:gravity="top|start">
+        <shape android:shape="rectangle">
+            <solid android:color="#00247D" />
+            <corners android:topLeftRadius="8dp" />
+        </shape>
+    </item>
+    <item
+        android:width="54dp"
+        android:height="54dp"
+        android:gravity="top|start"
+        android:left="51dp"
+        android:top="23dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+        </shape>
+    </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#D9F8F4EA" />
