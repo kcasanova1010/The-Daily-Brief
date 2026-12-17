@@ -142,17 +142,8 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
 
             views.setTextViewText(R.id.txtPriorities, prioText)
 
-            // LANGUAGES — Space-style: flag + title, tappable tabs, tinted card.
+            // LANGUAGES — tabs name the language; the faded flag is the card backdrop.
             val langIdx = BriefData.getLangIndex(context)
-            val lang = BriefData.LANGUAGES[langIdx]
-            views.setTextViewText(R.id.txtLangTitle, lang.title)
-            val flagRes = when (langIdx) {
-                1 -> R.drawable.flag_jp
-                2 -> R.drawable.flag_de
-                3 -> R.drawable.flag_es
-                else -> R.drawable.flag_tw
-            }
-            views.setImageViewResource(R.id.imgLangFlag, flagRes)
             val cardRes = when (langIdx) {
                 1 -> R.drawable.bg_langflag_jp
                 2 -> R.drawable.bg_langflag_de
@@ -204,11 +195,11 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
                 }
             }
 
-            val countdowns = BriefData.getAllCountdownsText()
-            val countdownStyled = SpannableString("COUNTDOWNS  $countdowns").apply {
-                setSpan(StyleSpan(Typeface.BOLD), 0, "COUNTDOWNS".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val tomorrow = BriefData.getTomorrowLine(context)
+            val tomorrowStyled = SpannableString("TOMORROW  $tomorrow").apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, "TOMORROW".length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
-            views.setTextViewText(R.id.txtCountdowns, countdownStyled)
+            views.setTextViewText(R.id.txtTomorrow, tomorrowStyled)
 
             val (bNum, bUnit) = BriefData.getBoardingPassDays()
             views.setTextViewText(R.id.txtBoardingDays, bNum)
