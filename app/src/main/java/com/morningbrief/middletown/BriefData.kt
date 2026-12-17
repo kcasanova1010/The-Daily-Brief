@@ -411,7 +411,7 @@ object BriefData {
             val url = URL(
                 "https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}" +
                     "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
-                    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+                    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code" +
                     "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto"
             )
             val conn = (url.openConnection() as HttpURLConnection).apply {
@@ -425,6 +425,10 @@ object BriefData {
             val daily = json.getJSONObject("daily")
             val code = cur.getInt("weather_code")
             val (cond, icon) = mapWmoCode(code)
+            val tomorrowCodes = daily.getJSONArray("weather_code")
+            val (tomorrowCond, _) = mapWmoCode(tomorrowCodes.getInt(1))
+            val tomorrowHigh = daily.getJSONArray("temperature_2m_max").getDouble(1).roundToInt()
+            val tomorrowLow = daily.getJSONArray("temperature_2m_min").getDouble(1).roundToInt()
             val updated = WeatherState(
                 tempF = cur.getDouble("temperature_2m").roundToInt(),
                 condition = cond,
@@ -444,6 +448,9 @@ object BriefData {
                 .putInt("w_precip", updated.precipPct)
                 .putInt("w_feels", updated.feelsLikeF)
                 .putString("w_wind", updated.wind)
+                .putString("w_tmr_cond", tomorrowCond)
+                .putInt("w_tmr_high", tomorrowHigh)
+                .putInt("w_tmr_low", tomorrowLow)
                 .putFloat("w_lat", place.lat.toFloat())
                 .putFloat("w_lon", place.lon.toFloat())
                 .putString("w_city", place.cityLabel)
@@ -654,20 +661,75 @@ object BriefData {
      * Ticker items are built from live data (weather, next event, trip status)
      * so the ticker never just repeats the countdown section verbatim.
      */
+    /** "Rain 68°/57° · First up: Yilan day trip, 9:00 AM" — cached forecast + calendar. */
+    fun getTomorrowLine(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val cond = prefs.getString("w_tmr_cond", null)
+        val weatherPart = if (cond != null) {
+            "$cond ${prefs.getInt("w_tmr_high", 0)}°/${prefs.getInt("w_tmr_low", 0)}°"
+        } else {
+            "Forecast pending"
+        }
+        val first = getTomorrowFirstEvent(context)
+        return if (first != null) "$weatherPart · First up: $first" else "$weatherPart · Nothing scheduled tomorrow"
+    }
+
+    /** First event on tomorrow's calendar as "Title, h:mm a" (or "Title, all day"), else null. */
+    fun getTomorrowFirstEvent(context: Context): String? {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR)
+            != PackageManager.PERMISSION_GRANTED
+        ) return null
+        return try {
+            val zone = ZoneId.systemDefault()
+            val tomorrow = LocalDate.now(zone).plusDays(1)
+            val startMs = tomorrow.atStartOfDay(zone).toInstant().toEpochMilli()
+            val endMs = tomorrow.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            val uri = CalendarContract.Instances.CONTENT_URI.buildUpon()
+                .appendPath(startMs.toString())
+                .appendPath(endMs.toString())
+                .build()
+            val proj = arrayOf(
+                CalendarContract.Instances.TITLE,
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.ALL_DAY
+            )
+            var result: String? = null
+            context.contentResolver.query(
+                uri, proj, null, null, "${CalendarContract.Instances.BEGIN} ASC"
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val title = c.getString(0) ?: ""
+                    val begin = c.getLong(1)
+                    val allDay = c.getInt(2) == 1
+                    result = if (allDay) {
+                        "$title, all day"
+                    } else {
+                        val t = java.time.Instant.ofEpochMilli(begin).atZone(zone)
+                            .format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
+                        "$title, $t"
+                    }
+                }
+            }
+            result
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     fun getTickerItems(context: Context): List<String> {
         val items = mutableListOf<String>()
         val place = getCachedPlace(context)
         val w = cachedWeather(context, place)
         items.add("${place.cityLabel} — ${w.tempF}°F ${w.condition} · H ${w.highF}° L ${w.lowF}° · ${w.precipPct}% precip")
         getNextEventLine(context)?.let { items.add(it) }
-        val today = LocalDate.now(ZoneId.systemDefault())
-        val taiwanDays = ChronoUnit.DAYS.between(today, LocalDate.of(2026, 12, 15))
-        when {
-            taiwanDays > 0 -> items.add("Taiwan family trip departs Tue, Dec 15 — $taiwanDays days to go")
-            taiwanDays in -13..0 -> items.add("Taiwan family trip — Day ${(-taiwanDays + 1)} of 14")
+        // While away from home, keep home time in the cycle; countdowns live
+        // on the boarding pass (trip days) and in the Space, not here.
+        val homeZone = ZoneId.of("America/New_York")
+        if (ZoneId.systemDefault() != homeZone) {
+            val homeTime = LocalTime.now(homeZone)
+                .format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
+            items.add("Back home in Middletown: $homeTime")
         }
-        val hannoverDays = ChronoUnit.DAYS.between(today, LocalDate.of(2027, 3, 31))
-        if (hannoverDays > 0) items.add("Hannover training trip — $hannoverDays days to go (departs Mar 31, 2027)")
         return items
     }
 
