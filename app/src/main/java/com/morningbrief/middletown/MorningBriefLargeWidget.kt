@@ -144,6 +144,7 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
 
             // LANGUAGES — tabs name the language; the faded flag is the card backdrop.
             val langIdx = BriefData.getLangIndex(context)
+            val lang = BriefData.LANGUAGES[langIdx]
             val cardRes = when (langIdx) {
                 1 -> R.drawable.bg_langflag_jp
                 2 -> R.drawable.bg_langflag_de
