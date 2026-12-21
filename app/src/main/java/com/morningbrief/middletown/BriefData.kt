@@ -262,8 +262,15 @@ object BriefData {
                 return cached!!
             }
             val lastKnown = freshestLastKnownFix(context)
+            // Passive fixes are real fixes other apps (Maps, Uber) already paid for;
+            // trust them a little longer than our own providers' last-known values.
+            val lastKnownAllowedMs = if (lastKnown?.provider == LocationManager.PASSIVE_PROVIDER) {
+                3L * 60L * 60L * 1000L
+            } else {
+                LAST_KNOWN_FRESH_MS
+            }
             if (lastKnown != null &&
-                System.currentTimeMillis() - lastKnown.time <= LAST_KNOWN_FRESH_MS
+                System.currentTimeMillis() - lastKnown.time <= lastKnownAllowedMs
             ) {
                 if (cached == null ||
                     distanceMeters(lastKnown.latitude, lastKnown.longitude, cached.lat, cached.lon) > LOC_MOVE_THRESHOLD_M
@@ -289,15 +296,21 @@ object BriefData {
             .apply()
     }
 
-    /** One actively-requested fix: network provider first (fast, works indoors), GPS second. */
+    /** One actively-requested fix: network provider first (fast, works indoors), GPS second.
+     *  Timeouts are generous (12s / 15s): a mountain valley or a homestay interior is
+     *  the hardest case, and a 6s GPS cold start rarely lands in time. */
     private fun activeFix(context: Context): Location? {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
-        for (provider in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+        val attempts = listOf(
+            LocationManager.NETWORK_PROVIDER to 12L,
+            LocationManager.GPS_PROVIDER to 15L
+        )
+        for ((provider, timeoutS) in attempts) {
             val fix = try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    currentLocationModern(lm, provider)
+                    currentLocationModern(lm, provider, timeoutS)
                 } else {
-                    currentLocationLegacy(lm, provider)
+                    currentLocationLegacy(lm, provider, timeoutS)
                 }
             } catch (_: Exception) {
                 null
@@ -308,18 +321,18 @@ object BriefData {
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
-    private fun currentLocationModern(lm: LocationManager, provider: String): Location? {
+    private fun currentLocationModern(lm: LocationManager, provider: String, timeoutS: Long): Location? {
         val latch = CountDownLatch(1)
         val holder = arrayOfNulls<Location>(1)
         lm.getCurrentLocation(provider, null, Executor { it.run() }) { loc ->
             holder[0] = loc
             latch.countDown()
         }
-        latch.await(6, TimeUnit.SECONDS)
+        latch.await(timeoutS, TimeUnit.SECONDS)
         return holder[0]
     }
 
-    private fun currentLocationLegacy(lm: LocationManager, provider: String): Location? {
+    private fun currentLocationLegacy(lm: LocationManager, provider: String, timeoutS: Long): Location? {
         val latch = CountDownLatch(1)
         val holder = arrayOfNulls<Location>(1)
         val listener = object : LocationListener {
@@ -335,7 +348,7 @@ object BriefData {
             }
         }
         lm.requestSingleUpdate(provider, listener, Looper.getMainLooper())
-        latch.await(6, TimeUnit.SECONDS)
+        latch.await(timeoutS, TimeUnit.SECONDS)
         try {
             lm.removeUpdates(listener)
         } catch (_: Exception) {
@@ -348,7 +361,8 @@ object BriefData {
             val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
             val network = try { lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER) } catch (_: Exception) { null }
             val gps = try { lm.getLastKnownLocation(LocationManager.GPS_PROVIDER) } catch (_: Exception) { null }
-            listOfNotNull(network, gps).maxByOrNull { it.time }
+            val passive = try { lm.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER) } catch (_: Exception) { null }
+            listOfNotNull(network, gps, passive).maxByOrNull { it.time }
         } catch (_: Exception) {
             null
         }
@@ -612,16 +626,28 @@ object BriefData {
                 .build()
             val proj = arrayOf(
                 CalendarContract.Instances.TITLE,
-                CalendarContract.Instances.BEGIN
+                CalendarContract.Instances.BEGIN,
+                CalendarContract.Instances.END
             )
             context.contentResolver.query(
                 uri, proj, null, null, "${CalendarContract.Instances.BEGIN} ASC"
             )?.use { c ->
-                if (!c.moveToFirst()) return null
-                val title = c.getString(0) ?: return null
-                val zoned = java.time.Instant.ofEpochMilli(c.getLong(1)).atZone(zone)
-                val whenText = zoned.format(DateTimeFormatter.ofPattern("EEE, MMM d · h:mm a", Locale.US))
-                "Next up: $title — $whenText"
+                while (c.moveToNext()) {
+                    val title = c.getString(0) ?: continue
+                    val begin = c.getLong(1)
+                    val end = c.getLong(2)
+                    if (end <= nowMs) continue // already over (e.g. yesterday's stay block)
+                    return@use if (begin <= nowMs) {
+                        val endText = java.time.Instant.ofEpochMilli(end).atZone(zone)
+                            .format(DateTimeFormatter.ofPattern("EEE, MMM d · h:mm a", Locale.US))
+                        "Now: $title — until $endText"
+                    } else {
+                        val whenText = java.time.Instant.ofEpochMilli(begin).atZone(zone)
+                            .format(DateTimeFormatter.ofPattern("EEE, MMM d · h:mm a", Locale.US))
+                        "Next up: $title — $whenText"
+                    }
+                }
+                null
             }
         } catch (_: Exception) {
             null
@@ -693,24 +719,27 @@ object BriefData {
                 CalendarContract.Instances.BEGIN,
                 CalendarContract.Instances.ALL_DAY
             )
-            var result: String? = null
+            val found = mutableListOf<Triple<String, Long, Boolean>>()
             context.contentResolver.query(
                 uri, proj, null, null, "${CalendarContract.Instances.BEGIN} ASC"
             )?.use { c ->
-                if (c.moveToFirst()) {
-                    val title = c.getString(0) ?: ""
-                    val begin = c.getLong(1)
-                    val allDay = c.getInt(2) == 1
-                    result = if (allDay) {
-                        "$title, all day"
-                    } else {
-                        val t = java.time.Instant.ofEpochMilli(begin).atZone(zone)
-                            .format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
-                        "$title, $t"
-                    }
+                while (c.moveToNext()) {
+                    val title = c.getString(0) ?: continue
+                    found.add(Triple(title, c.getLong(1), c.getInt(2) == 1))
                 }
             }
-            result
+            // A stay that began days ago and merely spans tomorrow is not "first up";
+            // prefer the first event that actually begins tomorrow.
+            val pick = found.firstOrNull { it.second in startMs until endMs } ?: found.firstOrNull()
+            pick?.let { (title, begin, allDay) ->
+                if (allDay) {
+                    "$title, all day"
+                } else {
+                    val t = java.time.Instant.ofEpochMilli(begin).atZone(zone)
+                        .format(DateTimeFormatter.ofPattern("h:mm a", Locale.US))
+                    "$title, $t"
+                }
+            }
         } catch (_: Exception) {
             null
         }
