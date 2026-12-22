@@ -246,12 +246,18 @@ object BriefData {
         val cached = if (hasCached) getCachedPlace(context) else null
 
         if (hasLocationPermission(context)) {
-            val active = activeFix(context)
+            val active = fusedFix(context) ?: activeFix(context)
             if (active != null) {
                 val moved = cached == null ||
                     distanceMeters(active.latitude, active.longitude, cached.lat, cached.lon) > LOC_MOVE_THRESHOLD_M
                 val stale = cached == null ||
                     (System.currentTimeMillis() - cachedTs) > LOC_MAX_AGE_MS
+                // A recycled fix (providers sometimes hand back the previous
+                // location dressed as "current") must not re-stamp the cache:
+                // that would make a stale place look freshly confirmed forever.
+                if (!moved && active.time <= cachedTs + 60_000L) {
+                    return cached!!
+                }
                 if (moved || stale) {
                     val city = reverseGeocode(context, active.latitude, active.longitude)
                         ?: cached?.cityLabel
@@ -294,6 +300,43 @@ object BriefData {
             .putLong("loc_ts", System.currentTimeMillis())
             .putString("loc_city", city)
             .apply()
+    }
+
+    /**
+     * Google's fused location — the same engine Maps and Uber use, and the fix
+     * Play Services maintains on its own. Its lastLocation is checked first
+     * (trusted up to 30 min old); otherwise a fresh balanced-power fix is
+     * requested with a 20s window. Null on any failure; callers fall back.
+     */
+    private fun fusedFix(context: Context): Location? {
+        return try {
+            val client = com.google.android.gms.location.LocationServices
+                .getFusedLocationProviderClient(context)
+            val direct = java.util.concurrent.Executor { it.run() }
+            val lastLatch = CountDownLatch(1)
+            val lastHolder = arrayOfNulls<Location>(1)
+            client.lastLocation
+                .addOnSuccessListener(direct) { loc -> lastHolder[0] = loc; lastLatch.countDown() }
+                .addOnFailureListener(direct) { lastLatch.countDown() }
+            lastLatch.await(5, TimeUnit.SECONDS)
+            val last = lastHolder[0]
+            if (last != null && System.currentTimeMillis() - last.time <= 30L * 60L * 1000L) {
+                return last
+            }
+            val cts = com.google.android.gms.tasks.CancellationTokenSource()
+            val latch = CountDownLatch(1)
+            val holder = arrayOfNulls<Location>(1)
+            client.getCurrentLocation(
+                com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                cts.token
+            )
+                .addOnSuccessListener(direct) { loc -> holder[0] = loc; latch.countDown() }
+                .addOnFailureListener(direct) { latch.countDown() }
+            if (!latch.await(20, TimeUnit.SECONDS)) cts.cancel()
+            holder[0] ?: last
+        } catch (_: Exception) {
+            null
+        }
     }
 
     /** One actively-requested fix: network provider first (fast, works indoors), GPS second.
