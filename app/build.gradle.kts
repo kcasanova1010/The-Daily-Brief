@@ -25,8 +25,8 @@ android {
         applicationId = "com.morningbrief.middletown"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "2.4.5"
+        versionCode = 12
+        versionName = "2.4.6"
     }
 
     buildTypes {
@@ -50,4 +50,5 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }
