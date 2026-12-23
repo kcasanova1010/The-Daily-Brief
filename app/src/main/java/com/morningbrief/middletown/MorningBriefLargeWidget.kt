@@ -23,6 +23,7 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
         const val ACTION_LANG_NEXT = "com.morningbrief.middletown.ACTION_LANG_NEXT"
         const val ACTION_LANG_SET = "com.morningbrief.middletown.ACTION_LANG_SET"
         const val ACTION_TICKER_NEXT = "com.morningbrief.middletown.ACTION_TICKER_NEXT"
+        const val ACTION_LANG_REFRESH = "com.morningbrief.middletown.ACTION_LANG_REFRESH"
         const val ACTION_REFRESH = "com.morningbrief.middletown.ACTION_REFRESH"
         const val EXTRA_LANG_INDEX = "com.morningbrief.middletown.EXTRA_LANG_INDEX"
 
@@ -212,6 +213,7 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
 
             views.setOnClickPendingIntent(R.id.tickerBar, broadcastIntent(context, ACTION_TICKER_NEXT, 3))
             views.setOnClickPendingIntent(R.id.weatherRow, broadcastIntent(context, ACTION_REFRESH, 4))
+            views.setOnClickPendingIntent(R.id.btnLangRefresh, broadcastIntent(context, ACTION_LANG_REFRESH, 31))
             return views
         }
 
@@ -269,6 +271,12 @@ class MorningBriefLargeWidget : AppWidgetProvider() {
             ACTION_LANG_SET -> {
                 val idx = intent.getIntExtra(EXTRA_LANG_INDEX, BriefData.getLangIndex(context))
                 BriefData.setLangIndex(context, idx)
+                renderCached(context)
+                refreshWeatherInBackground(context)
+            }
+            ACTION_LANG_REFRESH -> {
+                // "I've learned these" — advance ONLY the current language.
+                BriefData.advanceLangSet(context)
                 renderCached(context)
                 refreshWeatherInBackground(context)
             }
