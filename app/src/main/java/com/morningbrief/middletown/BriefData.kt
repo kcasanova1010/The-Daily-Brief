@@ -91,7 +91,15 @@ object BriefData {
                 // Set C — transport, shopping & polite phrases
                 "Please take us to this address. — Qǐng dài wǒmen qù zhège dìzhǐ. — 請帶我們去這個地址。\n" +
                 "Can you make it a little cheaper? — Kěyǐ piányi yìdiǎn ma? — 可以便宜一點嗎？\n" +
-                "Thank you, it was delicious! — Xièxie, hěn hǎochī! — 謝謝，很好吃！"
+                "Thank you, it was delicious! — Xièxie, hěn hǎochī! — 謝謝，很好吃！",
+                // Set D — trains & stations
+                "Which platform does the train to Taichung leave from? — Qù Táizhōng de huǒchē zài dì jǐ yuètái? — 去台中的火車在第幾月台？\n" +
+                "Eight tickets, please. — Qǐng gěi wǒ bā zhāng piào. — 請給我八張票。\n" +
+                "How long does the trip take? — Xūyào duō jiǔ cái huì dào? — 需要多久才會到？",
+                // Set E — hotel
+                "We have a reservation under the name Casanova. — Wǒmen yǒu yùdìng, xìng Casanova. — 我們有預訂，姓 Casanova。\n" +
+                "Could we have two more towels, please? — Kěyǐ zài gěi wǒmen liǎng tiáo máojīn ma? — 可以再給我們兩條毛巾嗎？\n" +
+                "What time is breakfast? — Zǎocān jǐ diǎn kāishǐ? — 早餐幾點開始？"
             )
         ),
         LangPack(
@@ -109,7 +117,15 @@ object BriefData {
                 // Set C — shopping & polite phrases
                 "How much is this? — Kore wa ikura desu ka. — これはいくらですか。\n" +
                 "Just looking, thank you. — Mite iru dake desu, arigatō. — 見ているだけです、ありがとう。\n" +
-                "Could we have some water, please? — Omizu o onegaishimasu. — お水をお願いします。"
+                "Could we have some water, please? — Omizu o onegaishimasu. — お水をお願いします。",
+                // Set D — hotel
+                "We have a reservation under the name Casanova. — Casanova no namae de yoyaku ga arimasu. — カサノバの名前で予約があります。\n" +
+                "What time is breakfast? — Chōshoku wa nanji kara desu ka. — 朝食は何時からですか。\n" +
+                "Could we leave our bags here until noon? — Nimotsu o shōgo made azukatte moraemasu ka. — 荷物を正午まで預かってもらえますか。",
+                // Set E — directions
+                "Is it within walking distance? — Aruku kyori desu ka. — 歩く距離ですか。\n" +
+                "Please stop here. — Koko de tomete kudasai. — ここで止めてください。\n" +
+                "We're a little lost — could you help us? — Sukoshi michi ni mayotte imasu — tasukete moraemasu ka. — 少し道に迷っています。助けてもらえますか。"
             )
         ),
         LangPack(
@@ -127,7 +143,15 @@ object BriefData {
                 // Set C — shopping & polite phrases
                 "How much does this cost? — Was kostet das?\n" +
                 "I'm just looking, thank you. — Ich schaue mich nur um, danke.\n" +
-                "The check, please. — Die Rechnung, bitte."
+                "The check, please. — Die Rechnung, bitte.",
+                // Set D — hotel
+                "We have a reservation under the name Casanova. — Wir haben eine Reservierung auf den Namen Casanova.\n" +
+                "What time is breakfast? — Ab wann gibt es Frühstück?\n" +
+                "Could we have two more towels, please? — Könnten wir bitte zwei weitere Handtücher haben?",
+                // Set E — directions
+                "Is it far from here? — Ist es weit von hier?\n" +
+                "Please stop here, thank you. — Bitte halten Sie hier an, danke.\n" +
+                "We're a little lost — can you help us? — Wir haben uns ein bisschen verirrt — können Sie uns helfen?"
             )
         ),
         LangPack(
@@ -145,7 +169,15 @@ object BriefData {
                 // Set C — shopping & polite phrases
                 "How much is it? — ¿Cuánto cuesta?\n" +
                 "Can you lower the price a little? — ¿Puede bajar un poco el precio?\n" +
-                "Thank you very much, everything was delicious. — Muchas gracias, todo estaba delicioso."
+                "Thank you very much, everything was delicious. — Muchas gracias, todo estaba delicioso.",
+                // Set D — hotel
+                "We have a reservation under the name Casanova. — Tenemos una reserva a nombre de Casanova.\n" +
+                "What time is breakfast? — ¿A qué hora es el desayuno?\n" +
+                "Could we have two more towels, please? — ¿Nos podría traer dos toallas más, por favor?",
+                // Set E — directions
+                "Is it far from here? — ¿Está lejos de aquí?\n" +
+                "Please stop here, thank you. — Pare aquí, por favor. Gracias.\n" +
+                "We're a little lost — can you help us? — Estamos un poco perdidos, ¿nos puede ayudar?"
             )
         )
     )
@@ -158,18 +190,33 @@ object BriefData {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("lang_idx", norm).apply()
     }
 
+    /** Per-language advance offset: how many extra sets this language has been
+     *  pushed forward by its "I've learned these" button. Independent per
+     *  language, so plowing through one never disturbs the others. */
+    fun getLangOffset(context: Context, idx: Int): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("lang_offset_$idx", 0)
+
+    fun advanceLangSet(context: Context) {
+        val idx = getLangIndex(context)
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.edit().putInt("lang_offset_$idx", getLangOffset(context, idx) + 1).apply()
+    }
+
+    /** Effective rotation day for the selected language: the calendar day plus
+     *  however far the learner has pushed this language forward. */
+    private fun effectiveDay(context: Context): Int =
+        LocalDate.now(ZoneId.systemDefault()).dayOfYear + getLangOffset(context, getLangIndex(context))
+
     /** Today's phrases for the currently selected language (rotates by day-of-year). */
     fun todaysPhrases(context: Context): String {
         val pack = LANGUAGES[getLangIndex(context)]
-        val dayOfYear = LocalDate.now(ZoneId.systemDefault()).dayOfYear
-        return pack.phrasesForDay(dayOfYear)
+        return pack.phrasesForDay(effectiveDay(context))
     }
 
     /** Today's phrases as a list — one entry per phrase row in the large widget. */
     fun todaysPhraseList(context: Context): List<String> {
         val pack = LANGUAGES[getLangIndex(context)]
-        val dayOfYear = LocalDate.now(ZoneId.systemDefault()).dayOfYear
-        return pack.phraseListForDay(dayOfYear)
+        return pack.phraseListForDay(effectiveDay(context))
     }
 
     /** BCP-47 tag of the currently selected language, for text-to-speech. */
